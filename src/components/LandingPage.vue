@@ -67,7 +67,7 @@
             </span>
           </div>
 
-          <h1 class="font-display text-[2.5rem] sm:text-[3.45rem] lg:text-[3.85rem] font-medium metallic-text leading-[1.12] tracking-[-0.03em] whitespace-pre-line">
+          <h1 class="font-display text-[2.25rem] sm:text-[3.05rem] lg:text-[3.2rem] font-medium metallic-text leading-[1.15] tracking-[-0.03em] whitespace-pre-line">
             {{
               isEn
                 ? 'Engineered for Altitude.\nBuilt for Motion.'
@@ -158,9 +158,9 @@
               class="relative transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               :style="[heroStageStyle, { transformStyle: 'preserve-3d' }]"
             >
-              <!-- 悬浮空间遥测徽章 1 (左上立体层) -->
+              <!-- 悬浮空间遥测徽章 1 (左上立体层: 置于屏幕空旷暗区外侧，绝不遮挡数字) -->
               <div
-                class="hidden sm:flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl bg-[#121217]/90 backdrop-blur-xl border border-white/[0.16] shadow-[0_22px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] absolute -left-12 top-16 z-30 pointer-events-none animate-float-gentle"
+                class="hidden sm:flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl bg-[#121217]/90 backdrop-blur-xl border border-white/[0.16] shadow-[0_22px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] absolute -left-16 top-20 z-30 pointer-events-none animate-float-gentle"
                 style="--badge-z: 48px;"
               >
                 <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
@@ -170,9 +170,9 @@
                 </div>
               </div>
 
-              <!-- 悬浮空间遥测徽章 2 (右下立体层) -->
+              <!-- 悬浮空间遥测徽章 2 (右中立体层: 悬停于主数字外侧空旷留白处，绝不遮挡底部三项遥测) -->
               <div
-                class="hidden sm:flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl bg-[#121217]/90 backdrop-blur-xl border border-white/[0.16] shadow-[0_22px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] absolute -right-10 bottom-24 z-30 pointer-events-none animate-float-gentle"
+                class="hidden sm:flex items-center space-x-2.5 px-3.5 py-2.5 rounded-2xl bg-[#121217]/90 backdrop-blur-xl border border-white/[0.16] shadow-[0_22px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] absolute -right-14 bottom-40 z-30 pointer-events-none animate-float-gentle"
                 style="--badge-z: 64px; animation-delay: 1.4s;"
               >
                 <div class="leading-tight text-right">
@@ -577,26 +577,26 @@
             </div>
 
             <!-- 中央大字号 + 动效走心旁白 -->
-            <div class="relative z-10 my-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-              <div class="sm:col-span-5">
+            <div class="relative z-10 my-7 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+              <div class="sm:col-span-4">
                 <div class="flex items-baseline hero-numeral">
                   <span
-                    class="text-7xl sm:text-[5.25rem] font-[200]"
+                    class="text-6xl sm:text-[4.6rem] font-[200]"
                     :class="activeCardMaterial === 'sand' ? 'text-[#f3dfb9]' : 'text-white'"
                   >
                     {{ playgroundTiers[selectedTierIndex].kmh }}
                   </span>
-                  <span class="font-mono text-sm text-zinc-400 ml-2">KM/H</span>
+                  <span class="font-mono text-xs text-zinc-400 ml-1.5">KM/H</span>
                 </div>
-                <div class="font-mono text-[10.5px] text-zinc-400 mt-3 tracking-widest uppercase">
+                <div class="font-mono text-[10px] text-zinc-400 mt-3 tracking-widest uppercase">
                   {{ livePlaygroundInsight.rankTag }}
                 </div>
               </div>
 
-              <div class="sm:col-span-7 sm:border-l sm:border-white/[0.12] sm:pl-6">
+              <div class="sm:col-span-8 sm:border-l sm:border-white/[0.12] sm:pl-6">
                 <Transition name="quote" mode="out-in">
                   <div :key="`${selectedTierIndex}-${playgroundVariant}`">
-                    <p class="text-lg sm:text-xl font-medium text-white leading-[1.58] whitespace-pre-line">
+                    <p class="text-[16px] sm:text-[17.5px] font-medium text-white leading-[1.62] whitespace-pre-line">
                       {{ livePlaygroundInsight.headline }}
                     </p>
                     <p class="text-[13px] text-zinc-300/85 mt-3 leading-[1.68] whitespace-pre-line">
