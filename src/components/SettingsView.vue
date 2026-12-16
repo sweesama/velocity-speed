@@ -475,8 +475,16 @@
       </button>
     </div>
 
-    <!-- 底部商店合规隐私政策、技术支持与内测登记入口 -->
-    <div class="pt-3 pb-2 flex items-center justify-center space-x-3 text-[11px] text-zinc-500 shrink-0">
+    <!-- 底部商店合规隐私政策、技术支持、内测登记与官网返回入口 -->
+    <div class="pt-3 pb-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-zinc-500 shrink-0">
+      <button
+        type="button"
+        @click="$emit('goHome')"
+        class="hover:text-zinc-300 transition whitespace-nowrap cursor-pointer"
+      >
+        {{ settings.language === 'en' ? 'Product Home' : '产品官网' }}
+      </button>
+      <span class="text-white/15">·</span>
       <a
         href="/privacy.html"
         target="_blank"
@@ -540,6 +548,7 @@ const emit = defineEmits<{
   (e: 'resetSession'): void
   (e: 'openPermissionSheet'): void
   (e: 'openProModal'): void
+  (e: 'goHome'): void
   (e: 'notify', message: string): void
 }>()
 

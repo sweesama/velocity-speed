@@ -8,21 +8,34 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['flight-icon.svg'],
+      includeAssets: ['flight-icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'qr-app.svg', 'og-cover.png'],
       manifest: {
         name: 'Velocity — 实时速度与海拔仪',
         short_name: 'Velocity',
         description: '支持飞行模式与全场景离线测速的极简实时速度表、几何海拔仪与 HUD',
+        start_url: '/?app=1',
         theme_color: '#000000',
         background_color: '#000000',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
           {
+            src: '/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: '/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
+          {
             src: '/flight-icon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any maskable'
+            purpose: 'any'
           }
         ]
       },

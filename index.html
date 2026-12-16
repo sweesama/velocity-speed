@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/flight-icon.svg" />
-    <link rel="apple-touch-icon" href="/flight-icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -30,13 +31,34 @@
       property="og:description"
       content="Measure live speed & altitude on flights, bullet trains, and road trips. Works 100% offline in Airplane Mode."
     />
-    <meta property="og:image" content="https://velocitygps.dev/flight-icon.svg" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://velocitygps.dev/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Velocity — Real-Time GPS Speedometer & Altimeter" />
     <meta
       name="twitter:description"
       content="Minimalist GPS speedometer, geometric altimeter & windshield HUD. Works offline in Airplane Mode."
     />
+    <meta name="twitter:image" content="https://velocitygps.dev/og-cover.png" />
+
+    <!-- Google Analytics 4 (G-KE1K00EK6V) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KE1K00EK6V"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-KE1K00EK6V');
+    </script>
+
+    <!-- Microsoft Clarity (zty2gwhqqj) -->
+    <script type="text/javascript">
+      (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "zty2gwhqqj");
+    </script>
 
     <!-- Google Schema.org WebApplication Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -55,6 +77,40 @@
           "priceCurrency": "USD"
         },
         "description": "Real-time GPS speedometer, geometric altimeter, and windshield HUD that works offline in Airplane Mode for flights, high-speed trains, driving, and cycling."
+      }
+    </script>
+
+    <!-- FAQPage Rich Snippets (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Velocity really work on airplanes in Airplane Mode?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Phone GPS receivers work passively offline with zero cellular data. Hold your phone against a cabin window glass for 10 to 30 seconds to lock ground speed and WGS84 altitude."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Velocity upload my GPS location or travel routes to any server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. Velocity has no user accounts and no route database. All GPS speed filtering, altitude calculations, and photo watermark compositions run 100% locally on your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I install Velocity as an offline phone app without App Store?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Add velocitygps.dev to your home screen via Safari Share on iOS or Chrome Install App on Android to use Velocity full-screen offline."
+            }
+          }
+        ]
       }
     </script>
 

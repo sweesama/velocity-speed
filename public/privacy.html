@@ -7,6 +7,22 @@
     <title>Privacy Policy · 隐私政策 — Velocity</title>
     <meta name="description" content="Velocity Privacy Policy: 100% on-device GPS speed & altitude processing, zero server uploads, zero tracking." />
     <link rel="icon" type="image/svg+xml" href="/flight-icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- Google Analytics 4 & Microsoft Clarity -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KE1K00EK6V"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-KE1K00EK6V');
+    </script>
+    <script type="text/javascript">
+      (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "zty2gwhqqj");
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -319,10 +335,10 @@
           <h2 data-lang="en">Third-Party Services & Zero Ad Tracking</h2>
         </div>
         <p data-lang="zh">
-          Velocity <strong>未集成任何广告 SDK、跨应用追踪标识符（IDFA / AAID）或行为画像 SDK</strong>。网页版通过 Cloudflare 全球边缘网络分发静态资源，可能采用无 Cookie 的匿名聚合访问统计（如页面总体浏览量与地区分布）以评估站点可用性，不包含任何可识别个人身份的信息（PII）。
+          Velocity <strong>未集成任何广告 SDK 或跨应用广告追踪标识符（IDFA / AAID）</strong>。网站前端采用 Cloudflare Web Analytics、Google Analytics 4 与 Microsoft Clarity 进行匿名的网站访问统计与交互可用性优化，仅用于了解页面访问量及界面卡顿情况。<strong>您的实时 GPS 经纬度、速度、海拔、运动传感器数据及导入的实景照片仅在本地设备内存处理，绝不会发送至上述分析服务或任何服务器。</strong>
         </p>
         <p data-lang="en">
-          Velocity integrates <strong>zero ad networks, zero cross-app tracking identifiers (IDFA/AAID), and zero personal profiling SDKs</strong>. Static assets are served via Cloudflare Pages edge infrastructure, which may record privacy-preserving, cookie-free aggregate traffic metrics without personally identifiable information.
+          Velocity integrates <strong>zero ad networks and zero cross-app advertising trackers (IDFA/AAID)</strong>. Our web interface uses Cloudflare Web Analytics, Google Analytics 4, and Microsoft Clarity strictly for aggregate site traffic and usability diagnostics. <strong>Your live GPS coordinates, speed, altitude, motion sensor readings, and imported photos remain strictly on-device and are never transmitted to any analytics service or server.</strong>
         </p>
       </article>
 

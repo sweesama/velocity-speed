@@ -1,10 +1,32 @@
 <template>
+  <!-- 官方网站展示首页 (用户访问 https://velocitygps.dev/ 时首先呈现专业产品介绍，点击「使用网页版」进入测速仪) -->
+  <LandingPage
+    v-if="!showWebApp"
+    :settings="settings"
+    @launchApp="openWebApp"
+    @toggleLanguage="toggleLanguage"
+  />
+
+  <!-- 实时测速与海拔仪 Web App 主舞台 -->
   <div
+    v-else
     class="min-h-screen bg-[#070709] text-white flex flex-col justify-center items-center selection:bg-white selection:text-black font-sans"
     :class="settings.showDeviceFrame && devicePreset !== 'fullscreen' ? 'md:py-4 overflow-y-auto overflow-x-hidden' : 'h-dvh-screen overflow-hidden'"
   >
-    <!-- 电脑端展示与双语/多机型/宣传图快捷控制栏 (仅在宽屏桌面浏览器显示，真机自动隐藏) -->
+    <!-- 电脑端展示与官网返回/双语/多机型/宣传图快捷控制栏 (仅在宽屏桌面浏览器显示，真机自动隐藏) -->
     <div class="hidden md:flex fixed top-3 right-4 z-50 items-center space-x-1.5 bg-[#16161a]/90 backdrop-blur-xl border border-white/10 px-2.5 py-1.5 rounded-full text-xs text-zinc-400 shadow-lg">
+      <!-- 0. 返回官网首页 -->
+      <button
+        type="button"
+        @click="backToLanding"
+        class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-white/15 text-zinc-200 hover:text-white font-medium text-[11px] btn-spring cursor-pointer whitespace-nowrap"
+      >
+        <ArrowLeft class="w-3 h-3 stroke-[2]" />
+        <span>{{ settings.language === 'zh' ? '官网' : 'Home' }}</span>
+      </button>
+
+      <span class="text-white/15">|</span>
+
       <!-- 1. 宣传物料工坊入口 -->
       <button
         type="button"
@@ -99,6 +121,7 @@
             @resetSession="resetCurrentSession"
             @openPermissionSheet="showPermissionModal = true"
             @openProModal="showProModal = true"
+            @goHome="backToLanding"
             @notify="showToast"
           />
         </Transition>
@@ -172,8 +195,35 @@ import IosStatusBar from './components/IosStatusBar.vue'
 import PermissionSheet from './components/PermissionSheet.vue'
 import ProPassModal from './components/ProPassModal.vue'
 import PromoStudioModal from './components/PromoStudioModal.vue'
-import { Smartphone, Monitor, Sparkles } from 'lucide-vue-next'
+import LandingPage from './components/LandingPage.vue'
+import { Smartphone, Monitor, Sparkles, ArrowLeft } from 'lucide-vue-next'
 
+function shouldOpenAppDirectly(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const params = new URLSearchParams(window.location.search)
+    if (
+      params.get('app') === '1' ||
+      params.get('mode') === 'app' ||
+      params.has('code') ||
+      params.has('vip') ||
+      window.location.pathname === '/app'
+    ) {
+      return true
+    }
+    if (
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (navigator as unknown as { standalone?: boolean }).standalone === true
+    ) {
+      return true
+    }
+  } catch {
+    // ignore URL check error
+  }
+  return false
+}
+
+const showWebApp = ref<boolean>(shouldOpenAppDirectly())
 const currentTab = ref<AppTab>('dashboard')
 const isHudActive = ref(false)
 const showPermissionModal = ref(false)
@@ -374,9 +424,49 @@ function handleProUnlocked(code: string) {
 
 let unsubscribe: (() => void) | null = null
 
-onMounted(() => {
+function ensureTelemetryStarted() {
+  if (unsubscribe) return
   syncSettingsToEngine()
-  // 支持通过分享专属早鸟链接 (?code=EARLY2026) 自动激活会员
+  unsubscribe = telemetryService.subscribe((newTelem, newStats, newHistory) => {
+    Object.assign(telemetry, newTelem)
+    Object.assign(sessionStats, newStats)
+    sessionHistory.value = newHistory
+  })
+}
+
+function openWebApp() {
+  playTactileTick(settings.hapticFeedback)
+  showWebApp.value = true
+  ensureTelemetryStarted()
+  try {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('app') !== '1') {
+      window.history.pushState({ app: true }, '', '/?app=1')
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function backToLanding() {
+  playTactileTick(settings.hapticFeedback)
+  showWebApp.value = false
+  try {
+    window.history.pushState({ app: false }, '', '/')
+  } catch {
+    // ignore
+  }
+}
+
+function handlePopState() {
+  showWebApp.value = shouldOpenAppDirectly()
+  if (showWebApp.value) {
+    ensureTelemetryStarted()
+  }
+}
+
+onMounted(() => {
+  // 支持通过分享专属早鸟链接 (?code=EARLY2026) 自动激活会员并直达测速仪
   try {
     const params = new URLSearchParams(window.location.search)
     const urlCode = params.get('code') || params.get('vip')
@@ -395,14 +485,14 @@ onMounted(() => {
     // ignore URL parse error
   }
 
-  unsubscribe = telemetryService.subscribe((newTelem, newStats, newHistory) => {
-    Object.assign(telemetry, newTelem)
-    Object.assign(sessionStats, newStats)
-    sessionHistory.value = newHistory
-  })
+  window.addEventListener('popstate', handlePopState)
+  if (showWebApp.value) {
+    ensureTelemetryStarted()
+  }
 })
 
 onUnmounted(() => {
+  window.removeEventListener('popstate', handlePopState)
   if (unsubscribe) {
     unsubscribe()
   }
