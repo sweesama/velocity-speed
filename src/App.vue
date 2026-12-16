@@ -180,7 +180,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import type { TelemetryData, SessionStats, SessionHistoryItem, AppSettings, AppTab, AppLanguage } from './types'
 import { telemetryService } from './services/telemetryManager'
 import { useI18n } from './services/i18n'
@@ -331,14 +331,71 @@ const sessionStats = reactive<SessionStats>({
 const sessionHistory = ref<SessionHistoryItem[]>([])
 
 const SETTINGS_KEY = 'velocity_settings_v5'
+const LANG_MANUAL_KEY = 'velocity_lang_manual_v1'
 const savedSettingsRaw =
   localStorage.getItem(SETTINGS_KEY) || localStorage.getItem('velocity_settings_v4')
 
-function detectDefaultLanguage(): AppLanguage {
-  if (typeof navigator !== 'undefined' && navigator.language) {
-    return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+function getPreferredLocales(): string[] {
+  const candidates: string[] = []
+  if (typeof navigator !== 'undefined') {
+    if (Array.isArray(navigator.languages)) {
+      candidates.push(...navigator.languages)
+    }
+    if (navigator.language) {
+      candidates.push(navigator.language)
+    }
   }
-  return 'zh'
+  try {
+    const intlLocale = Intl.DateTimeFormat().resolvedOptions().locale
+    if (intlLocale) candidates.push(intlLocale)
+  } catch {
+    // ignore Intl error
+  }
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const raw of candidates) {
+    const normalized = String(raw || '').trim().toLowerCase()
+    if (normalized && !seen.has(normalized)) {
+      seen.add(normalized)
+      result.push(normalized)
+    }
+  }
+  return result
+}
+
+function detectDefaultLanguage(): AppLanguage {
+  if (typeof window !== 'undefined') {
+    try {
+      const qLang = new URLSearchParams(window.location.search).get('lang')?.trim().toLowerCase()
+      if (qLang) {
+        if (qLang.startsWith('zh')) return 'zh'
+        if (qLang.startsWith('en')) return 'en'
+      }
+    } catch {
+      // ignore URL error
+    }
+  }
+  try {
+    const manualLang = localStorage.getItem(LANG_MANUAL_KEY)
+    if (manualLang === 'zh' || manualLang === 'en') {
+      return manualLang
+    }
+  } catch {
+    // ignore storage error
+  }
+  const primaryLocale = getPreferredLocales()[0]
+  if (primaryLocale) {
+    return primaryLocale.startsWith('zh') ? 'zh' : 'en'
+  }
+  return 'en'
+}
+
+function detectDefaultUnits(): { speedUnit: AppSettings['speedUnit']; altitudeUnit: AppSettings['altitudeUnit'] } {
+  const primaryLocale = getPreferredLocales()[0] || ''
+  if (primaryLocale === 'en-us' || primaryLocale === 'en-lr' || primaryLocale === 'en-mm') {
+    return { speedUnit: 'mph', altitudeUnit: 'ft' }
+  }
+  return { speedUnit: 'km/h', altitudeUnit: 'm' }
 }
 
 function isTouchHardwareDevice(): boolean {
@@ -350,10 +407,12 @@ function isTouchHardwareDevice(): boolean {
   )
 }
 
+const regionalUnits = detectDefaultUnits()
+
 const defaultSettings: AppSettings = {
   language: detectDefaultLanguage(),
-  speedUnit: 'km/h',
-  altitudeUnit: 'm',
+  speedUnit: regionalUnits.speedUnit,
+  altitudeUnit: regionalUnits.altitudeUnit,
   hudMirrored: true,
   hudTheme: 'white',
   keepScreenAwake: true,
@@ -375,10 +434,25 @@ if (savedSettingsRaw) {
 
 const settings = reactive<AppSettings>({
   ...defaultSettings,
-  ...parsedSettings
+  ...parsedSettings,
+  language: detectDefaultLanguage()
 })
 
 const t = computed(() => useI18n(settings.language))
+
+if (typeof document !== 'undefined') {
+  watch(
+    () => settings.language,
+    (lang) => {
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'
+      document.title =
+        lang === 'en'
+          ? 'Velocity — Online GPS Speedometer, Altimeter & HUD'
+          : 'Velocity — 离线飞机高铁实时测速与海拔仪'
+    },
+    { immediate: true }
+  )
+}
 
 function syncSettingsToEngine() {
   telemetryService.setKeepScreenAwake(settings.keepScreenAwake)
@@ -386,6 +460,13 @@ function syncSettingsToEngine() {
 }
 
 function updateSettings(newSettings: Partial<AppSettings> | AppSettings) {
+  if (newSettings.language && newSettings.language !== settings.language) {
+    try {
+      localStorage.setItem(LANG_MANUAL_KEY, newSettings.language)
+    } catch {
+      // ignore storage error
+    }
+  }
   Object.assign(settings, newSettings)
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
   syncSettingsToEngine()
@@ -394,6 +475,11 @@ function updateSettings(newSettings: Partial<AppSettings> | AppSettings) {
 function toggleLanguage() {
   playTactileTick(settings.hapticFeedback)
   const next: AppLanguage = settings.language === 'zh' ? 'en' : 'zh'
+  try {
+    localStorage.setItem(LANG_MANUAL_KEY, next)
+  } catch {
+    // ignore storage error
+  }
   updateSettings({ language: next })
 }
 
