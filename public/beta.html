@@ -426,8 +426,8 @@
             <span data-lang="en">Send Registration Email →</span>
           </button>
           <button type="button" class="btn-secondary" onclick="copyBetaCard()">
-            <span data-lang="zh">一键复制登记信息（发小红书私信/群聊）</span>
-            <span data-lang="en">Copy Registration Info</span>
+            <span data-lang="zh">复制登记信息（仅私信或邮件发送）</span>
+            <span data-lang="en">Copy Registration Info (private DM or email only)</span>
           </button>
         </div>
 
@@ -483,7 +483,7 @@
       function sendBetaEmail() {
         var data = getPayload();
         if (!data) return;
-        var subject = encodeURIComponent('[Velocity Founding Beta] ' + data.platform + ' - ' + data.email);
+        var subject = encodeURIComponent('[Velocity Founding Beta] ' + data.platform);
         var body = encodeURIComponent(
           'Platform: ' + data.platform + '\n' +
           'Store Account Email: ' + data.email + '\n' +
@@ -504,16 +504,19 @@
           '商店邮箱：' + data.email + '\n' +
           '备注信息：' + data.note;
         var msgEl = document.getElementById('statusMsg');
+        var privateOnly = data.isEn
+          ? 'Send this to the developer only by private DM or email. Don’t post it in comments or group chats.'
+          : '请仅通过私信或邮件发给开发者，勿贴到评论区或群聊。';
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             msgEl.textContent = data.isEn
-              ? 'Copied! Paste it in DM or comment to get your opt-in link & Founder key.'
-              : '已复制登记卡 ✓ 直接粘贴发给小红书博主或邮件至 sweeyeah@gmail.com 即可。';
+              ? 'Copied! Send it to the developer only by private DM or email. Don’t post it in comments or group chats.'
+              : '已复制登记卡。请仅通过私信或邮件发给开发者，勿贴到评论区或群聊。';
           }).catch(function () {
-            msgEl.textContent = text;
+            msgEl.textContent = privateOnly + '\n' + text;
           });
         } else {
-          msgEl.textContent = text;
+          msgEl.textContent = privateOnly + '\n' + text;
         }
       }
       (function init() {
