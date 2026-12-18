@@ -101,7 +101,7 @@
               class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
             >
               <Smartphone class="w-4 h-4 stroke-[1.8]" />
-              <span>{{ isEn ? 'Download / Install App' : '下载 App / 添加到桌面' }}</span>
+              <span>{{ isEn ? 'Download App' : '下载客户端 App' }}</span>
             </button>
           </div>
 
@@ -903,57 +903,58 @@
             MULTI-PLATFORM HARDWARE DOCK · WEB · IOS · ANDROID
           </div>
           <h2 class="font-display text-2xl sm:text-4xl font-medium metallic-text tracking-tight">
-            {{ isEn ? 'Use Instantly on Web, or Install Offline to Home Screen' : '网页即开即测，亦可 3 秒安装成手机离线 App' }}
+            {{ isEn ? 'Download Official Android APK, or Launch on Web' : '提供 Android 官方安装包，也支持网页即开即测' }}
           </h2>
           <p class="text-sm text-zinc-400 leading-relaxed max-w-2xl">
             {{
               isEn
-                ? 'Velocity runs as an ultra-light 73 KB Progressive Web App (PWA). Add it to your phone home screen once — it removes browser bars and stays ready offline at 36,000 feet. Native iOS & Android store betas are also open.'
-                : 'Velocity 采用纯离线 PWA 引擎打包（仅 73 KB）。只需从手机浏览器「添加到桌面」一次，即可消除浏览器地址栏成为独立全屏 App，万米高空无网照样秒开。'
+                ? 'Android users can directly download and install the official signed APK package (v1.0.0) without any app store. iPhone users can add Velocity to Home Screen in 3 seconds or open the Web version anytime — all 100% offline-ready in Airplane Mode.'
+                : '安卓手机可直接下载安装官方签名 `.apk` 安装包（v1.0.0），装好即是独立原生软件；苹果 iPhone 用户可 3 秒添加到主屏幕或直接点开网页版，均可在万米高空飞行模式断网秒开。'
             }}
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-            <!-- Web App -->
+            <!-- Android APK Official Download -->
+            <a
+              href="/downloads/Velocity-Android.apk"
+              download="Velocity-Android.apk"
+              class="cta-shimmer p-[18px] rounded-2xl bg-white text-black text-left hover:bg-zinc-100 btn-spring block shadow-[0_14px_34px_rgba(255,255,255,0.15)]"
+            >
+              <div class="font-mono text-[10px] uppercase tracking-wider opacity-60">01 · ANDROID APP</div>
+              <div class="text-sm font-semibold mt-1.5 flex items-center justify-between">
+                <span>{{ isEn ? 'Download Android APK' : '下载 Android 安装包' }}</span>
+                <Download class="w-4 h-4" />
+              </div>
+              <div class="text-[11px] opacity-70 mt-1">{{ isEn ? 'v1.0.0 Signed APK · Direct Install' : 'v1.0.0 官方签名版 · 直装免商店' }}</div>
+            </a>
+
+            <!-- Instant Web App -->
             <button
               type="button"
               @click="$emit('launchApp')"
-              class="cta-shimmer p-[18px] rounded-2xl bg-white text-black text-left hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_34px_rgba(255,255,255,0.15)]"
-            >
-              <div class="font-mono text-[10px] uppercase tracking-wider opacity-60">01 · INSTANT WEB</div>
-              <div class="text-sm font-semibold mt-1.5 flex items-center justify-between">
-                <span>{{ isEn ? 'Launch Web App' : '立即使用网页版' }}</span>
-                <ArrowUpRight class="w-4 h-4" />
-              </div>
-              <div class="text-[11px] opacity-70 mt-1">{{ isEn ? 'No download needed' : '免下载直接进测速仪' }}</div>
-            </button>
-
-            <!-- PWA Install -->
-            <button
-              type="button"
-              @click="handleInstallPwaClick"
               class="p-[18px] rounded-2xl bg-[#101014] hover:bg-[#191920] border border-white/[0.15] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-white text-left btn-spring cursor-pointer"
             >
-              <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">02 · PWA OFFLINE APP</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">02 · INSTANT WEB</div>
               <div class="text-sm font-semibold mt-1.5 flex items-center justify-between">
-                <span>{{ isEn ? 'Install to Phone' : '添加离线桌面版' }}</span>
-                <Download class="w-4 h-4 text-zinc-300" />
+                <span>{{ isEn ? 'Launch Web App' : '立即使用网页版' }}</span>
+                <ArrowUpRight class="w-4 h-4 text-zinc-300" />
               </div>
-              <div class="text-[11px] text-zinc-400 mt-1">{{ isEn ? 'iOS Safari & Android Chrome' : '全屏无边框 · 断网可用' }}</div>
+              <div class="text-[11px] text-zinc-400 mt-1">{{ isEn ? 'Open speedometer immediately' : '免安装直接进测速仪' }}</div>
             </button>
 
-            <!-- Store Beta -->
-            <a
-              href="/beta.html"
-              class="p-[18px] rounded-2xl bg-[#101014] hover:bg-[#191920] border border-white/[0.15] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-white text-left btn-spring block"
+            <!-- iPhone / iOS & Beta -->
+            <button
+              type="button"
+              @click="showDownloadModal = true"
+              class="p-[18px] rounded-2xl bg-[#101014] hover:bg-[#191920] border border-white/[0.15] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-white text-left btn-spring cursor-pointer"
             >
-              <div class="font-mono text-[10px] uppercase tracking-wider text-[#e2c799]">03 · STORE BETA</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[#e2c799]">03 · IPHONE / IOS</div>
               <div class="text-sm font-semibold mt-1.5 flex items-center justify-between">
-                <span>{{ isEn ? 'App Store / Play Beta' : '商店内测版登记' }}</span>
+                <span>{{ isEn ? 'iPhone & TestFlight' : 'iPhone 安装与内测' }}</span>
                 <ChevronRight class="w-4 h-4 text-zinc-300" />
               </div>
-              <div class="text-[11px] text-zinc-400 mt-1">{{ isEn ? 'TestFlight & Google Play' : '14 天内测领终身会员' }}</div>
-            </a>
+              <div class="text-[11px] text-zinc-400 mt-1">{{ isEn ? 'Home Screen App & Store Beta' : '3 秒装进桌面 / 商店内测' }}</div>
+            </button>
           </div>
         </div>
 
@@ -1153,28 +1154,40 @@
             </div>
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-2.5">
+            <a
+              href="/downloads/Velocity-Android.apk"
+              download="Velocity-Android.apk"
+              class="cta-shimmer w-full py-3.5 px-4 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-100 btn-spring flex items-center justify-center space-x-2 shadow-[0_10px_28px_rgba(255,255,255,0.16)]"
+            >
+              <Download class="w-4 h-4 stroke-[2.1]" />
+              <span>{{ isEn ? 'Download Android APK (v1.0.0)' : '下载 Android 正式安装包 (.apk)' }}</span>
+            </a>
+
+            <div class="text-center text-[10.5px] text-zinc-500">
+              {{ isEn ? 'Android 8.0+ · Signed official release package' : '微信内如无法下载，请点右上角「在浏览器中打开」即可直装' }}
+            </div>
+
             <button
               v-if="hasNativeInstallPrompt"
               type="button"
               @click="triggerNativeInstall"
-              class="cta-shimmer w-full py-3 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-100 btn-spring cursor-pointer"
+              class="w-full py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white font-medium text-xs btn-spring cursor-pointer"
             >
-              {{ isEn ? 'Install App Directly Now' : '立即安装到当前设备桌面' }}
+              {{ isEn ? 'Install Web Shortcut Directly' : '添加轻量桌面快捷 App' }}
             </button>
 
             <button
               type="button"
               @click="showDownloadModal = false; $emit('launchApp')"
-              class="w-full py-3 rounded-xl font-semibold text-xs btn-spring cursor-pointer"
-              :class="hasNativeInstallPrompt ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-white text-black hover:bg-zinc-200'"
+              class="w-full py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white font-semibold text-xs btn-spring cursor-pointer"
             >
               {{ isEn ? 'Open Live Web App Now →' : '直接进入网页版测速仪 →' }}
             </button>
 
             <a
               href="/beta.html"
-              class="w-full py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-300 text-xs font-medium text-center block transition"
+              class="w-full py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-zinc-300 text-xs font-medium text-center block transition"
             >
               {{ isEn ? 'Join iOS TestFlight / Google Play Beta' : '预约 iOS TestFlight & Google Play 商店内测版' }}
             </a>
@@ -1347,14 +1360,6 @@ onUnmounted(() => {
   revealObserver?.disconnect()
 })
 
-function handleInstallPwaClick() {
-  if (deferredPrompt) {
-    triggerNativeInstall()
-    return
-  }
-  showDownloadModal.value = true
-}
-
 async function triggerNativeInstall() {
   if (!deferredPrompt) return
   deferredPrompt.prompt()
@@ -1518,8 +1523,8 @@ const faqList = computed(() =>
           a: 'Standard barometer altimeters read fake cabin pressure (usually stuck around 2,000 meters even at 10,600 meters). Velocity reads direct WGS84 geometric satellite elevation.'
         },
         {
-          q: 'Can I install it as an offline phone app without waiting for App Store?',
-          a: 'Yes! On iPhone Safari tap Share > Add to Home Screen, or on Android Chrome tap Install App. Velocity caches itself offline (73 KB) and opens straight into the speedometer full-screen even without internet.'
+          q: 'Can I download and install a real phone app?',
+          a: 'Yes! Android users can click "Download Android APK" directly on the homepage to install the official signed Velocity-Android.apk (no Google Play required). On iPhone, Safari Share > Add to Home Screen installs an offline full-screen app immediately, or you can join iOS TestFlight via /beta.html.'
         },
         {
           q: 'What does the Founding Beta Pass include?',
@@ -1540,8 +1545,8 @@ const faqList = computed(() =>
           a: '手机自带传感器默认依赖气压计，而客舱内有增压系统，气压等效约 2,000 米。Velocity 直接读取卫星几何高度（WGS84），能测出真实的万米巡航高度。'
         },
         {
-          q: '不下载原生 App，网页版直接能用吗？断网能打开吗？',
-          a: '可以。点击页面上的「立即使用网页版」就能免下载直接调用 GPS 测速、开 HUD 和生成海报；如果您在手机浏览器点一次「添加到主屏幕」，还会缓存为纯离线应用，下次坐飞机没网也能秒开。'
+          q: '有安卓安装包可以下载吗？苹果手机怎么当成 App 来用？',
+          a: '有的！安卓用户直接在官网点击「下载 Android 安装包」，即可获取官方签名的 Velocity-Android.apk 直接安装（无需谷歌商店）。苹果 iPhone 因系统限制暂不支持网页直装，可通过 Safari 底部「分享 → 添加到主屏幕」3 秒装成独立离线桌面 App，或在 /beta.html 预约 iOS TestFlight 测试。'
         },
         {
           q: '我的实时位置、照片和移动轨迹会上传到你们服务器吗？',

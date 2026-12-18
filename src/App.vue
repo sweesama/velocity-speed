@@ -17,6 +17,7 @@
     <div class="hidden md:flex fixed top-3 right-4 z-50 items-center space-x-1.5 bg-[#16161a]/90 backdrop-blur-xl border border-white/10 px-2.5 py-1.5 rounded-full text-xs text-zinc-400 shadow-lg">
       <!-- 0. 返回官网首页 -->
       <button
+        v-if="!isNativeApp"
         type="button"
         @click="backToLanding"
         class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-white/15 text-zinc-200 hover:text-white font-medium text-[11px] btn-spring cursor-pointer whitespace-nowrap"
@@ -25,7 +26,7 @@
         <span>{{ settings.language === 'zh' ? '官网' : 'Home' }}</span>
       </button>
 
-      <span class="text-white/15">|</span>
+      <span v-if="!isNativeApp" class="text-white/15">|</span>
 
       <!-- 1. 宣传物料工坊入口 -->
       <button
@@ -181,6 +182,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
+import { Capacitor } from '@capacitor/core'
 import type { TelemetryData, SessionStats, SessionHistoryItem, AppSettings, AppTab, AppLanguage } from './types'
 import { telemetryService } from './services/telemetryManager'
 import { useI18n } from './services/i18n'
@@ -198,8 +200,11 @@ import PromoStudioModal from './components/PromoStudioModal.vue'
 import LandingPage from './components/LandingPage.vue'
 import { Smartphone, Monitor, Sparkles, ArrowLeft } from 'lucide-vue-next'
 
+const isNativeApp = Capacitor.isNativePlatform()
+
 function shouldOpenAppDirectly(): boolean {
   if (typeof window === 'undefined') return false
+  if (Capacitor.isNativePlatform()) return true
   try {
     const params = new URLSearchParams(window.location.search)
     if (

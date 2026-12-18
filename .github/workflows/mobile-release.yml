@@ -17,11 +17,20 @@ on:
         required: true
         default: false
         type: boolean
+      release_tag:
+        description: 'GitHub Release tag for Android APK (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+        type: string
 
 jobs:
   build-android:
     if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -62,6 +71,23 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Configure Android version & Velocity app icons
+        run: |
+          if [ -f android/app/build.gradle ]; then
+            sed -i 's/versionName "1.0"/versionName "1.0.0"/' android/app/build.gradle
+          fi
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi; do
+            mkdir -p "android/app/src/main/res/$dir"
+            cp public/icon-192.png "android/app/src/main/res/$dir/ic_launcher.png"
+            cp public/icon-192.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+          done
+          for dir in mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$dir"
+            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
+            cp public/icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+          done
+
       - name: Ensure Android GPS permissions in AndroidManifest.xml
         run: |
           node -e "
@@ -87,8 +113,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Build Signed Android Release AAB (if keystore secrets configured)
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+      - name: Build Signed Android Release APK & AAB (when keystore secrets configured)
+        if: ${{ env.HAS_ANDROID_SIGNING == 'true' }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -97,21 +123,44 @@ jobs:
         working-directory: android
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release-keystore.jks
-          ./gradlew bundleRelease \
+          ./gradlew assembleRelease bundleRelease \
             -Pandroid.injected.signing.store.file=$PWD/release-keystore.jks \
             -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
           rm -f release-keystore.jks
+          cp app/build/outputs/apk/release/app-release.apk ../Velocity-Android.apk
+          ls -lh ../Velocity-Android.apk
+          SIZE=$(stat -c%s ../Velocity-Android.apk)
+          if [ "$SIZE" -lt 1000000 ]; then
+            echo "ERROR: Velocity-Android.apk is unexpectedly small ($SIZE bytes)"
+            exit 1
+          fi
 
       - name: Upload Android Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: velocity-android-build
           path: |
+            Velocity-Android.apk
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: warn
+
+      - name: Publish Android APK to GitHub Release
+        if: ${{ env.HAS_ANDROID_SIGNING == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.release_tag || 'v1.0.0' }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Velocity-Android.apk --clobber
+          else
+            gh release create "$TAG" Velocity-Android.apk \
+              --title "Velocity $TAG (Android Release)" \
+              --notes "Official signed Android APK release of Velocity GPS Speedometer, Altimeter & HUD." \
+              --latest
+          fi
 
   build-ios:
     if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'ios'
