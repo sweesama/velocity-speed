@@ -111,6 +111,8 @@ jobs:
   build-ios:
     if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'ios'
     runs-on: macos-latest
+    env:
+      HAS_IOS_SIGNING: ${{ secrets.APPLE_TEAM_ID != '' && secrets.APPLE_CERTIFICATE_BASE64 != '' && secrets.APPLE_PROVISIONING_PROFILE_BASE64 != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -179,9 +181,7 @@ jobs:
           "
 
       - name: Verify Unsigned iOS Build (when Apple signing secrets are not yet configured)
-        if: ${{ env.HAS_APPLE_SECRETS != 'true' }}
-        env:
-          HAS_APPLE_SECRETS: ${{ secrets.APPLE_TEAM_ID != '' && secrets.APPLE_CERTIFICATE_BASE64 != '' }}
+        if: ${{ env.HAS_IOS_SIGNING != 'true' }}
         run: |
           if [ -f ios/App/App.xcworkspace/contents.xcworkspacedata ]; then
             xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
@@ -190,7 +190,7 @@ jobs:
           fi
 
       - name: Build Signed IPA & Upload to TestFlight (when Apple Secrets are configured)
-        if: ${{ secrets.APPLE_TEAM_ID != '' && secrets.APPLE_CERTIFICATE_BASE64 != '' && secrets.APPLE_PROVISIONING_PROFILE_BASE64 != '' }}
+        if: ${{ env.HAS_IOS_SIGNING == 'true' }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
@@ -265,7 +265,7 @@ jobs:
           rm -rf "$CERT_PATH" "$PROFILE_PATH" "$HOME/.appstoreconnect/private_keys"
 
       - name: Upload iOS Build Artifact (if exported)
-        if: ${{ secrets.APPLE_TEAM_ID != '' && secrets.APPLE_CERTIFICATE_BASE64 != '' }}
+        if: ${{ env.HAS_IOS_SIGNING == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: velocity-ios-ipa
