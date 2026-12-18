@@ -909,7 +909,7 @@
             {{
               isEn
                 ? 'Android users can directly download and install the official signed APK package (v1.0.0) without any app store. iPhone users can add Velocity to Home Screen in 3 seconds or open the Web version anytime — all 100% offline-ready in Airplane Mode.'
-                : '安卓手机可直接下载安装官方签名 `.apk` 安装包（v1.0.0），装好即是独立原生软件；苹果 iPhone 用户可 3 秒添加到主屏幕或直接点开网页版，均可在万米高空飞行模式断网秒开。'
+                : '安卓手机可直接下载安装官方签名 APK 安装包（v1.0.0），装好即是独立原生软件；苹果 iPhone 用户可 3 秒添加到主屏幕或直接点开网页版，均可在万米高空飞行模式断网秒开。'
             }}
           </p>
 
