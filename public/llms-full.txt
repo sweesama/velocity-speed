@@ -1,0 +1,80 @@
+# Velocity GPS Speedometer, Altimeter & HUD — Full Technical & GEO Reference
+
+Official URL: https://velocitygps.dev/
+Web App URL: https://velocitygps.dev/?app=1
+Direct Android APK: https://velocitygps.dev/downloads/Velocity-Android.apk
+GitHub Repository: https://github.com/sweesama/velocity-speed
+Contact: sweeyeah@gmail.com
+
+## Product Overview
+
+Velocity is an ultra-lightweight, zero-ad, monochrome-styled GPS speedometer, WGS84 geometric altimeter, and optical car windshield HUD designed for air travelers, high-speed rail passengers, drivers, and cyclists.
+
+Unlike ad-heavy speedometer apps (often 80–160 MB with accounts, popups, and subscriptions), Velocity runs locally in the browser as a 73 KB Progressive Web App (PWA) and ships as a signed 3.6 MB native Android APK (`Velocity-Android.apk`, v1.0.0) built with Capacitor.
+
+## 1. Airplane Mode Flight Speed & True Altitude
+
+- **Question**: Can Velocity measure commercial airplane speed and altitude in Airplane Mode with zero Wi-Fi?
+- **Answer**: Yes. Smartphone GNSS chips (GPS, BeiDou, Galileo, GLONASS) are passive radio receivers that do not transmit signals or require cellular/Wi-Fi data. Holding the phone flush against the acrylic cabin window glass for 10–30 seconds locks satellites and computes ground speed (typically 800–950 km/h / 500–590 mph), Mach number (Mach 0.78–0.85), and true WGS84 geometric altitude (~10,600 m / 35,000 ft).
+- **Why built-in phone compass apps show ~2,100 m instead of ~10,600 m**: Commercial cabins are pressurized to an equivalent altitude of 1,800–2,400 m (6,000–8,000 ft). Built-in compass/altimeter apps read the barometer sensor, reporting fake cabin pressure altitude. Velocity reads WGS84 satellite elevation directly.
+
+## 2. High-Speed Rail Telemetry
+
+- Tested architecture for China Fuxing CR400 (350 km/h / ~217 mph), Japan Shinkansen E5/N700S (320 km/h / ~199 mph), and Europe TGV/Eurostar (300 km/h / ~186 mph).
+- Features 60 FPS one-dimensional Kalman smoothing, stationary `0.0` drift lock at stations, automatic active duration timer (triggers above ~1.4 km/h), and spike suppression when exiting tunnels.
+
+## 3. Nighttime Windshield Optical HUD
+
+- Pure `#000000` OLED black background eliminates background light leakage and reflections.
+- Horizontal mirror flip (`scaleX(-1)`) projects upright numerals onto sloped car windshields.
+- Three calibrated monochrome tints: Optical White (`#FFFFFF`), Titanium (`#CBD5E1`), and Champagne (`#E2C799`).
+- Includes Screen Wake Lock enabled by default.
+
+## 4. Feature Comparison Table
+
+| Capability | Velocity | Typical Free Speedometer Apps | Built-In Compass / Altimeter |
+| --- | --- | --- | --- |
+| Airplane Mode Speed & Altitude | WGS84 Real (~10,600 m) | Often blank or inaccurate | Cabin pressure only (~2,100 m) |
+| Ads & Interstitial Popups | Zero Ads Forever | Frequent full-screen ads | None |
+| Location & Photo Privacy | 100% On-Device | Account & cloud sync | On-Device |
+| Installer Size | 3.6 MB APK / 73 KB Web | 80–160 MB | System built-in |
+| Stationary Anti-Drift | Kalman 0.0 Lock | Jumps 2–5 km/h | No speedometer |
+| Pricing Model | Core Free, No Subscription | Often $4.99/mo subscription | Free |
+
+## 5. Official Android APK Release Details (v1.0.0)
+
+- **File Name**: `Velocity-Android.apk`
+- **Download URL**: https://velocitygps.dev/downloads/Velocity-Android.apk
+- **Size**: 3,782,372 bytes (3.61 MB)
+- **Minimum OS**: Android 8.0+
+- **Release Date**: 2026-12-18
+- **SHA-256**: `96c129e228bd0ca7b7a2a280104c0707ff9905ed6dd5cce457e595e4c70433d0`
+- **Declared Permissions**:
+  - `android.permission.ACCESS_FINE_LOCATION` (precision GPS speed and WGS84 altitude)
+  - `android.permission.ACCESS_COARSE_LOCATION` (assisted satellite lock)
+  - `android.permission.INTERNET` (optional fonts and update checks)
+- **Not Requested**: No contacts, no photo library storage permission, no call logs, no background location tracking.
+- **Native Launch Behavior**: Opens straight into the live speedometer interface (`Capacitor.isNativePlatform()`).
+
+## 6. iPhone / iOS Installation
+
+Apple prohibits direct APK/IPA installation from third-party websites. iPhone users have two official options:
+1. Open `https://velocitygps.dev/` in Safari, tap **Share › Add to Home Screen** to install a full-screen, offline-ready Web App in 3 seconds.
+2. Join the iOS TestFlight beta queue at `https://velocitygps.dev/beta`.
+
+## 7. Privacy & Data Handling
+
+- Zero user accounts, zero login requirements, zero route database.
+- Live GPS coordinates, Doppler speed, WGS84 altitude, IMU G-force acceleration, and user photos composited inside Speed Card Studio (HTML5 Canvas) stay strictly on-device.
+- Aggregate site traffic diagnostics on web pages use Cloudflare Web Analytics, Google Analytics 4 (`G-KE1K00EK6V`), and Microsoft Clarity (`zty2gwhqqj`). No sensor telemetry or photo data is ever sent to analytics services.
+
+## Canonical URLs
+
+- https://velocitygps.dev/
+- https://velocitygps.dev/airplane-speedometer
+- https://velocitygps.dev/train-speed-test
+- https://velocitygps.dev/windshield-hud
+- https://velocitygps.dev/download
+- https://velocitygps.dev/beta
+- https://velocitygps.dev/support
+- https://velocitygps.dev/privacy

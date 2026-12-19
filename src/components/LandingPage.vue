@@ -1264,7 +1264,7 @@
               </ul>
             </div>
             <a
-              href="/beta.html"
+              href="/beta"
               class="cta-shimmer mt-8 w-full py-3 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-100 btn-spring text-center block shadow-[0_10px_28px_rgba(255,255,255,0.16)]"
             >
               {{ isEn ? 'Apply for Founding Beta Key →' : '申请内测席位 · 领取终身激活码 →' }}
@@ -1304,23 +1304,39 @@
       </div>
     </section>
 
-    <!-- 8. 官方页脚 -->
-    <footer class="relative z-10 border-t border-white/[0.08] pt-10 pb-28 md:pb-10 px-5 sm:px-8 bg-[#050507]/70">
-      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-        <div class="flex items-center space-x-2.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
-          <span class="font-mono tracking-widest uppercase text-zinc-400">VELOCITY · HTTPS://VELOCITYGPS.DEV</span>
+    <!-- 8. 官方页脚 (含场景指南与 SEO 内链) -->
+    <footer class="relative z-10 border-t border-white/[0.08] pt-10 pb-28 md:pb-12 px-5 sm:px-8 bg-[#050507]/70">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <!-- 场景指南内链行 (不干扰首页主体视觉，供访客与搜索引擎直达高意图静态专题页) -->
+        <div class="pb-6 border-b border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <span class="font-mono text-[10.5px] tracking-[0.2em] uppercase text-zinc-500 shrink-0">
+            {{ isEn ? 'GUIDES & DOWNLOADS' : '场景指南与下载' }}
+          </span>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-zinc-400">
+            <a href="/airplane-speedometer" class="hover:text-white transition">{{ isEn ? 'Airplane Speedometer' : '飞机飞行模式测速' }}</a>
+            <a href="/train-speed-test" class="hover:text-white transition">{{ isEn ? 'Bullet Train Speed' : '高铁实时测速' }}</a>
+            <a href="/windshield-hud" class="hover:text-white transition">{{ isEn ? 'Windshield HUD' : '夜间前挡 HUD' }}</a>
+            <a href="/download" class="hover:text-white transition text-zinc-200">{{ isEn ? 'Download Center (APK)' : '官方下载中心 (APK)' }}</a>
+            <a href="/llms.txt" class="font-mono text-[11px] hover:text-white transition text-zinc-500">llms.txt</a>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-5">
-          <button type="button" @click="$emit('launchApp')" class="text-zinc-300 hover:text-white transition cursor-pointer">
-            {{ isEn ? 'Web App' : '网页测速仪' }}
-          </button>
-          <a href="/privacy.html" class="hover:text-white transition">{{ isEn ? 'Privacy Policy' : '隐私政策' }}</a>
-          <a href="/support.html" class="hover:text-white transition">{{ isEn ? 'Support' : '技术支持' }}</a>
-          <a href="/beta.html" class="hover:text-white transition">{{ isEn ? 'Founding Beta' : '内测登记' }}</a>
-          <a href="https://github.com/sweesama/velocity-speed" target="_blank" rel="noopener" class="hover:text-white transition">GitHub</a>
-          <a href="mailto:sweeyeah@gmail.com" class="hover:text-white transition">sweeyeah@gmail.com</a>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+          <div class="flex items-center space-x-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+            <span class="font-mono tracking-widest uppercase text-zinc-400">VELOCITY · HTTPS://VELOCITYGPS.DEV</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-5">
+            <button type="button" @click="$emit('launchApp')" class="text-zinc-300 hover:text-white transition cursor-pointer">
+              {{ isEn ? 'Web App' : '网页测速仪' }}
+            </button>
+            <a href="/privacy" class="hover:text-white transition">{{ isEn ? 'Privacy Policy' : '隐私政策' }}</a>
+            <a href="/support" class="hover:text-white transition">{{ isEn ? 'Support' : '技术支持' }}</a>
+            <a href="/beta" class="hover:text-white transition">{{ isEn ? 'Founding Beta' : '内测登记' }}</a>
+            <a href="https://github.com/sweesama/velocity-speed" target="_blank" rel="noopener" class="hover:text-white transition">GitHub</a>
+            <a href="mailto:sweeyeah@gmail.com" class="hover:text-white transition">sweeyeah@gmail.com</a>
+          </div>
         </div>
       </div>
     </footer>

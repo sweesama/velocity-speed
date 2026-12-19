@@ -1,0 +1,32 @@
+# Velocity — GPS Speedometer, Geometric Altimeter & Optical HUD
+
+> Velocity (https://velocitygps.dev/) is a zero-ad, Leica-monochrome GPS speedometer, WGS84 geometric altimeter, and nighttime windshield optical HUD that works 100% offline in Airplane Mode. All speed smoothing, altitude readouts, and photo watermark compositions run strictly on-device with zero user accounts and zero cloud route uploads.
+
+## Key Facts & Verifiable Specifications
+
+- **Official Website**: https://velocitygps.dev/
+- **Instant Web App**: https://velocitygps.dev/?app=1 (73 KB PWA, offline-ready)
+- **Official Android Installer (Direct Download)**: https://velocitygps.dev/downloads/Velocity-Android.apk (v1.0.0, 3.6 MB, Android 8.0+, signed release, SHA-256: `96c129e228bd0ca7b7a2a280104c0707ff9905ed6dd5cce457e595e4c70433d0`)
+- **Airplane Mode Flight Speed & Altitude**: Uses passive GPS/GNSS reception against the cabin window glass. Reads true ground speed (800–950 km/h), Mach number, and WGS84 geometric altitude (~10,600 m / 35,000 ft), unlike built-in barometer altimeters that read pressurized cabin air (~2,100 m).
+- **Precision Engine**: 60 FPS one-dimensional Kalman filter with stationary zero-drift lock (`0.0`), automatic moving duration timer, and tunnel signal recovery.
+- **Nighttime Windshield HUD**: Pure `#000000` OLED background with horizontal mirror flip (`scaleX(-1)`) in Optical White, Titanium, and Champagne tints.
+- **Privacy**: No accounts, no backend database, no ads, zero cloud upload of GPS coordinates, altitude, motion sensors, or user photos.
+- **Pricing**: Core speedometer, Swiss 60-tick dial, HUD, and Obsidian speed card are free forever. No monthly subscription. Optional one-time Founder Pass unlocks photo watermark overlays and Titanium/Warm Sand card finishes (currently free for Founding Beta testers).
+- **Languages**: Automatic regional detection between Simplified Chinese and English (plus regional default units: `mph/ft` for `en-US`, `km/h/m` elsewhere).
+
+## Pages & Guides
+
+- [Velocity Homepage](https://velocitygps.dev/): Product overview, interactive takeoff simulator (`0 -> 885 km/h`), speed card material studio, comparison matrix, and download dock.
+- [Airplane Speedometer Guide](https://velocitygps.dev/airplane-speedometer): How to measure commercial flight speed and true WGS84 altitude offline in Airplane Mode.
+- [Bullet Train Speed Test Guide](https://velocitygps.dev/train-speed-test): Live speed measurement tips for China Fuxing (350 km/h), Shinkansen (320 km/h), and Eurostar/TGV (300 km/h).
+- [Windshield Optical HUD Guide](https://velocitygps.dev/windshield-hud): Glare-free nighttime OLED windshield projection setup and safety notes.
+- [Download Center](https://velocitygps.dev/download): Direct Android APK v1.0.0 download, dual QR codes, manifest permissions list, SHA-256 verification, and iPhone Home Screen setup.
+- [Founding Beta](https://velocitygps.dev/beta): Google Play 14-day closed testing and iOS TestFlight registration.
+- [Support & FAQ](https://velocitygps.dev/support): Field troubleshooting, GPS permission guide, and developer contact.
+- [Privacy Policy](https://velocitygps.dev/privacy): On-device data commitment and analytics disclosure.
+
+## Extended Reference
+
+- [Full Technical Specification (llms-full.txt)](https://velocitygps.dev/llms-full.txt)
+- **Developer Contact**: sweeyeah@gmail.com
+- **Source Code**: https://github.com/sweesama/velocity-speed

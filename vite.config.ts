@@ -41,7 +41,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
-        navigateFallbackDenylist: [/^\/(privacy|support|beta)(\.html)?$/, /^\/downloads\//],
+        navigateFallbackDenylist: [
+          /^\/(privacy|support|beta|airplane-speedometer|train-speed-test|windshield-hud|download)(\.html)?$/,
+          /^\/downloads\//,
+          /^\/llms(-full)?\.txt$/
+        ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
