@@ -356,3 +356,45 @@
 .animate-float-gentle {
   animation: float-gentle 5s ease-in-out infinite;
 }
+
+/* 精密油门 / 飞行推杆滑块 */
+.velocity-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.velocity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #0a0a0d;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.velocity-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.velocity-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #0a0a0d;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.velocity-slider::-moz-range-thumb:hover {
+  transform: scale(1.18);
+}

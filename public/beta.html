@@ -50,26 +50,46 @@
       .ambient {
         position: fixed;
         inset: 0;
-        background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 62%);
+        background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.075) 0%, transparent 65%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .optical-grid {
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+        -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 30%, transparent 100%);
+        mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 30%, transparent 100%);
         pointer-events: none;
         z-index: 0;
       }
       .container {
         position: relative;
         z-index: 1;
-        max-width: 720px;
+        max-width: 780px;
         margin: 0 auto;
-        padding: 24px 20px 64px;
+        padding: 18px 20px 64px;
       }
       .topbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid var(--border);
-        margin-bottom: 32px;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(12, 12, 16, 0.82);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.65);
+        margin-bottom: 34px;
+      }
+      @media (max-width: 640px) {
+        .topbar { border-radius: 22px; padding: 12px; }
       }
       .nav-left {
         display: flex;
@@ -137,6 +157,10 @@
         letter-spacing: -0.025em;
         line-height: 1.22;
         margin-bottom: 10px;
+        background: linear-gradient(180deg, #ffffff 0%, #f2f2f5 55%, rgba(255, 255, 255, 0.6) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
       .lead {
         font-size: 13.5px;
@@ -314,14 +338,19 @@
     </style>
   </head>
   <body>
+    <div class="optical-grid"></div>
     <div class="ambient"></div>
     <main class="container">
       <header class="topbar">
         <div class="nav-left">
           <a href="/" class="pill">
             <span>←</span>
-            <span data-lang="zh">返回测速仪</span>
-            <span data-lang="en">Back to App</span>
+            <span data-lang="zh">返回官网</span>
+            <span data-lang="en">Home</span>
+          </a>
+          <a href="/?app=1" class="pill">
+            <span data-lang="zh">网页测速仪</span>
+            <span data-lang="en">Web App</span>
           </a>
           <a href="/privacy.html" class="pill">
             <span data-lang="zh">隐私政策</span>
@@ -337,7 +366,7 @@
           </a>
         </div>
         <button type="button" class="pill" onclick="toggleLang()">
-          <span style="font-family: 'JetBrains Mono', monospace;">中文 / EN</span>
+          <span style="font-family: 'JetBrains Mono', monospace;">EN / 中文</span>
         </button>
       </header>
 
@@ -362,13 +391,13 @@
           <h2 data-lang="zh">Google Play 14 天封闭测试</h2>
           <h2 data-lang="en">Google Play 14-Day Closed Test</h2>
           <ul class="steps" data-lang="zh">
-            <li><span class="n">01</span><span>在下方填写您的 <strong>Google 商店账号邮箱（Gmail）</strong>，提交或复制发送给开发者加入内测白名单。</span></li>
-            <li><span class="n">02</span><span>收到内测邀请链接后，在手机 Google Play 点击“参与测试并下载安装”。</span></li>
+            <li><span class="n">01</span><span>无需等待商店审核，现在即可直接下载官方签名 <a href="/downloads/Velocity-Android.apk" download="Velocity-Android.apk" style="color:#fff;text-decoration:underline;text-underline-offset:3px;"><strong>Velocity-Android.apk</strong></a> 直装体验。</span></li>
+            <li><span class="n">02</span><span>在下方填写您的 <strong>Google 商店账号邮箱（Gmail）</strong>，收到邀请链接后参与 Google Play 封闭测试。</span></li>
             <li><span class="n">03</span><span>保持安装并偶尔打开实测满 <strong>14 天</strong>，即可获赠独享一客一码终身激活权。</span></li>
           </ul>
           <ul class="steps" data-lang="en">
-            <li><span class="n">01</span><span>Submit your <strong>Google Play Gmail address</strong> below to be added to the closed testing group.</span></li>
-            <li><span class="n">02</span><span>Open the opt-in link we send you and install Velocity from Google Play.</span></li>
+            <li><span class="n">01</span><span>Install right away with our official signed <a href="/downloads/Velocity-Android.apk" download="Velocity-Android.apk" style="color:#fff;text-decoration:underline;text-underline-offset:3px;"><strong>Velocity-Android.apk</strong></a> direct download.</span></li>
+            <li><span class="n">02</span><span>Submit your <strong>Google Play Gmail address</strong> below to join the closed testing group once invited.</span></li>
             <li><span class="n">03</span><span>Keep the app installed and active across <strong>14 days</strong> to receive your lifetime Founder key.</span></li>
           </ul>
         </article>
@@ -446,14 +475,19 @@
 
     <script>
       var selectedPlatform = 'Android (Google Play 14天内测)';
-      function applyLang(lang) {
+      function applyLang(lang, persist) {
         document.documentElement.classList.toggle('lang-en', lang === 'en');
         document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-        try { localStorage.setItem('velocity_legal_lang', lang); } catch (e) {}
+        document.title = lang === 'en'
+          ? 'Founding Beta — Velocity GPS Speedometer'
+          : '创始内测官登记 — Velocity';
+        if (persist) {
+          try { localStorage.setItem('velocity_lang_manual_v1', lang); } catch (e) {}
+        }
       }
       function toggleLang() {
         var next = document.documentElement.classList.contains('lang-en') ? 'zh' : 'en';
-        applyLang(next);
+        applyLang(next, true);
       }
       function selectPlat(btn) {
         var btns = document.querySelectorAll('.seg-btn');
@@ -523,9 +557,10 @@
         var params = new URLSearchParams(window.location.search);
         var q = params.get('lang');
         var saved = null;
-        try { saved = localStorage.getItem('velocity_legal_lang'); } catch (e) {}
-        var def = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
-        applyLang(q === 'en' || q === 'zh' ? q : (saved || def));
+        try { saved = localStorage.getItem('velocity_lang_manual_v1'); } catch (e) {}
+        var navLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+        var def = navLang.toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+        applyLang(q === 'en' || q === 'zh' ? q : (saved === 'en' || saved === 'zh' ? saved : def), false);
       })();
     </script>
   </body>

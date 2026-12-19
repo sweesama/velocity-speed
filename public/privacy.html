@@ -50,26 +50,46 @@
       .ambient {
         position: fixed;
         inset: 0;
-        background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.055) 0%, transparent 62%);
+        background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.075) 0%, transparent 65%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .optical-grid {
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+        -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 30%, transparent 100%);
+        mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 30%, transparent 100%);
         pointer-events: none;
         z-index: 0;
       }
       .container {
         position: relative;
         z-index: 1;
-        max-width: 720px;
+        max-width: 780px;
         margin: 0 auto;
-        padding: 24px 20px 64px;
+        padding: 18px 20px 64px;
       }
       .topbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid var(--border);
-        margin-bottom: 32px;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(12, 12, 16, 0.82);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.65);
+        margin-bottom: 34px;
+      }
+      @media (max-width: 640px) {
+        .topbar { border-radius: 22px; padding: 12px; }
       }
       .nav-left {
         display: flex;
@@ -119,6 +139,10 @@
         letter-spacing: -0.025em;
         line-height: 1.2;
         margin-bottom: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #f2f2f5 55%, rgba(255, 255, 255, 0.6) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
       .meta-bar {
         display: flex;
@@ -206,14 +230,19 @@
     </style>
   </head>
   <body>
+    <div class="optical-grid"></div>
     <div class="ambient"></div>
     <main class="container">
       <header class="topbar">
         <div class="nav-left">
           <a href="/" class="pill">
             <span>←</span>
-            <span data-lang="zh">返回测速仪</span>
-            <span data-lang="en">Back to App</span>
+            <span data-lang="zh">返回官网</span>
+            <span data-lang="en">Home</span>
+          </a>
+          <a href="/?app=1" class="pill">
+            <span data-lang="zh">网页测速仪</span>
+            <span data-lang="en">Web App</span>
           </a>
           <a href="/privacy.html" class="pill active">
             <span data-lang="zh">隐私政策</span>
@@ -229,7 +258,7 @@
           </a>
         </div>
         <button type="button" class="pill" onclick="toggleLang()">
-          <span style="font-family: 'JetBrains Mono', monospace;">中文 / EN</span>
+          <span style="font-family: 'JetBrains Mono', monospace;">EN / 中文</span>
         </button>
       </header>
 
@@ -368,22 +397,28 @@
     </main>
 
     <script>
-      function applyLang(lang) {
+      function applyLang(lang, persist) {
         document.documentElement.classList.toggle('lang-en', lang === 'en');
         document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-        try { localStorage.setItem('velocity_legal_lang', lang); } catch (e) {}
+        document.title = lang === 'en'
+          ? 'Privacy Policy — Velocity'
+          : '隐私政策 — Velocity';
+        if (persist) {
+          try { localStorage.setItem('velocity_lang_manual_v1', lang); } catch (e) {}
+        }
       }
       function toggleLang() {
         var next = document.documentElement.classList.contains('lang-en') ? 'zh' : 'en';
-        applyLang(next);
+        applyLang(next, true);
       }
       (function init() {
         var params = new URLSearchParams(window.location.search);
         var q = params.get('lang');
         var saved = null;
-        try { saved = localStorage.getItem('velocity_legal_lang'); } catch (e) {}
-        var def = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
-        applyLang(q === 'en' || q === 'zh' ? q : (saved || def));
+        try { saved = localStorage.getItem('velocity_lang_manual_v1'); } catch (e) {}
+        var navLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+        var def = navLang.toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+        applyLang(q === 'en' || q === 'zh' ? q : (saved === 'en' || saved === 'zh' ? saved : def), false);
       })();
     </script>
   </body>

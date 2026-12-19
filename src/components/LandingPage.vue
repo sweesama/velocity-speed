@@ -83,26 +83,69 @@
             }}
           </p>
 
-          <!-- 主行动按钮组 -->
+          <!-- 主行动按钮组 (按访问设备自动优先展示对应平台主入口) -->
           <div class="mt-8 flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
-            <button
-              type="button"
-              @click="$emit('launchApp')"
-              class="cta-shimmer px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_40px_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.08)] inline-flex items-center justify-center space-x-2 whitespace-nowrap"
-            >
-              <Gauge class="w-4 h-4 stroke-[2]" />
-              <span>{{ isEn ? 'Open Web Speedometer' : '立即使用网页版测速' }}</span>
-              <ArrowRight class="w-4 h-4 stroke-[2.2]" />
-            </button>
+            <!-- Android 手机: 首推官方签名 APK 安装包 -->
+            <template v-if="devicePlatform === 'android'">
+              <a
+                href="/downloads/Velocity-Android.apk"
+                download="Velocity-Android.apk"
+                class="cta-shimmer px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_40px_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.08)] inline-flex items-center justify-center space-x-2 whitespace-nowrap"
+              >
+                <Download class="w-4 h-4 stroke-[2.1]" />
+                <span>{{ isEn ? 'Download Android APK · 3.6 MB' : '下载 Android 安装包 · 3.6 MB' }}</span>
+              </a>
+              <button
+                type="button"
+                @click="$emit('launchApp')"
+                class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
+              >
+                <Gauge class="w-4 h-4 stroke-[1.8]" />
+                <span>{{ isEn ? 'Try Web App' : '立即网页版试用' }}</span>
+              </button>
+            </template>
 
-            <button
-              type="button"
-              @click="showDownloadModal = true"
-              class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
-            >
-              <Smartphone class="w-4 h-4 stroke-[1.8]" />
-              <span>{{ isEn ? 'Download App' : '下载客户端 App' }}</span>
-            </button>
+            <!-- iPhone / iOS: 主推网页直达 + 次推 3 秒添加到主屏幕 -->
+            <template v-else-if="devicePlatform === 'ios'">
+              <button
+                type="button"
+                @click="$emit('launchApp')"
+                class="cta-shimmer px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_40px_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.08)] inline-flex items-center justify-center space-x-2 whitespace-nowrap"
+              >
+                <Gauge class="w-4 h-4 stroke-[2]" />
+                <span>{{ isEn ? 'Open Web Speedometer' : '立即使用网页版测速' }}</span>
+                <ArrowRight class="w-4 h-4 stroke-[2.2]" />
+              </button>
+              <button
+                type="button"
+                @click="showDownloadModal = true"
+                class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
+              >
+                <Smartphone class="w-4 h-4 stroke-[1.8]" />
+                <span>{{ isEn ? 'Add to iPhone Home' : '3 秒装进 iPhone 桌面' }}</span>
+              </button>
+            </template>
+
+            <!-- 桌面端: 网页直达 + 下载 APK / 扫码弹窗 -->
+            <template v-else>
+              <button
+                type="button"
+                @click="$emit('launchApp')"
+                class="cta-shimmer px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_40px_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.08)] inline-flex items-center justify-center space-x-2 whitespace-nowrap"
+              >
+                <Gauge class="w-4 h-4 stroke-[2]" />
+                <span>{{ isEn ? 'Open Web Speedometer' : '立即使用网页版测速' }}</span>
+                <ArrowRight class="w-4 h-4 stroke-[2.2]" />
+              </button>
+              <button
+                type="button"
+                @click="showDownloadModal = true"
+                class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
+              >
+                <Download class="w-4 h-4 stroke-[1.8]" />
+                <span>{{ isEn ? 'Download APK / Scan QR' : '下载 Android 安装包 / 扫码' }}</span>
+              </button>
+            </template>
           </div>
 
           <!-- 精密雕刻规格参数带 -->
@@ -144,7 +187,7 @@
               v-for="(tab, idx) in heroDeviceTabs"
               :key="tab.id"
               type="button"
-              @click="activeHeroScreen = idx"
+              @click="activeHeroScreen = idx; playTactileTick(soundEnabled)"
               class="px-3.5 py-1.5 rounded-full text-[11px] font-medium transition cursor-pointer whitespace-nowrap"
               :class="activeHeroScreen === idx ? 'bg-white text-black shadow-sm font-semibold' : 'text-zinc-400 hover:text-white'"
             >
@@ -229,12 +272,17 @@
 
                       <div class="my-auto flex flex-col items-center text-center">
                         <div class="relative inline-flex items-baseline hero-numeral">
-                          <span class="text-[5.25rem] font-[200] text-white leading-none">885</span>
-                          <span class="text-2xl font-[200] text-white/35 ml-1 tabular-nums">.{{ heroLiveDecimal }}</span>
+                          <span class="text-[5.25rem] font-[200] text-white leading-none tabular-nums">{{ simInt }}</span>
+                          <span class="text-2xl font-[200] text-white/35 ml-1 tabular-nums">.{{ simDec }}</span>
                         </div>
                         <div class="mt-3 flex items-center gap-1.5">
                           <span class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[9px] tracking-widest text-white/85">KM/H</span>
-                          <span class="px-2.5 py-1 rounded-full bg-white/[0.09] border border-white/15 font-mono text-[9px] text-white">MACH 0.82</span>
+                          <span
+                            v-if="simSpeedKmh >= 270"
+                            class="px-2.5 py-1 rounded-full bg-white/[0.09] border border-white/15 font-mono text-[9px] text-white"
+                          >
+                            MACH {{ simMach }}
+                          </span>
                         </div>
                       </div>
 
@@ -242,11 +290,11 @@
                         <div class="grid grid-cols-3 pt-2.5 border-t border-white/[0.08] text-[10px]">
                           <div class="text-left">
                             <div class="text-zinc-500 text-[9px]">{{ isEn ? 'Peak' : '最高速度' }}</div>
-                            <div class="font-display text-lg text-white leading-tight mt-0.5">892</div>
+                            <div class="font-display text-lg text-white leading-tight mt-0.5 tabular-nums">{{ simPeak }}</div>
                           </div>
                           <div class="text-center">
                             <div class="text-zinc-500 text-[9px]">{{ isEn ? 'Altitude' : '海拔高度' }}</div>
-                            <div class="font-display text-lg text-white leading-tight mt-0.5">10600</div>
+                            <div class="font-display text-lg text-white leading-tight mt-0.5 tabular-nums">{{ simAltM }}</div>
                           </div>
                           <div class="text-right">
                             <div class="text-zinc-500 text-[9px]">{{ isEn ? 'Distance' : '累计里程' }}</div>
@@ -294,21 +342,21 @@
                         <div class="relative z-10 text-center">
                           <div class="font-mono text-[8px] text-zinc-400 tracking-widest mb-1">285° NW</div>
                           <div class="inline-flex items-baseline hero-numeral">
-                            <span class="text-5xl font-[200] text-white">348</span>
-                            <span class="text-lg font-[200] text-white/35">.4</span>
+                            <span class="text-5xl font-[200] text-white tabular-nums">{{ simInt }}</span>
+                            <span class="text-lg font-[200] text-white/35 tabular-nums">.{{ simDec }}</span>
                           </div>
-                          <div class="mt-2 font-mono text-[8px] text-zinc-400 tracking-widest">KM/H · +0.18 G</div>
+                          <div class="mt-2 font-mono text-[8px] text-zinc-400 tracking-widest tabular-nums">KM/H · +{{ simGForce.toFixed(2) }} G</div>
                         </div>
                       </div>
 
                       <div class="grid grid-cols-3 pt-2.5 border-t border-white/[0.08] text-[10px]">
                         <div class="text-left">
                           <div class="text-zinc-500 text-[9px]">{{ isEn ? 'Peak' : '最高速度' }}</div>
-                          <div class="font-display text-lg text-white mt-0.5">351</div>
+                          <div class="font-display text-lg text-white mt-0.5 tabular-nums">{{ simPeak }}</div>
                         </div>
                         <div class="text-center">
                           <div class="text-zinc-500 text-[9px]">{{ isEn ? 'Altitude' : '海拔高度' }}</div>
-                          <div class="font-display text-lg text-white mt-0.5">164</div>
+                          <div class="font-display text-lg text-white mt-0.5 tabular-nums">{{ simAltM }}</div>
                         </div>
                         <div class="text-right">
                           <div class="text-zinc-500 text-[9px]">{{ isEn ? 'Distance' : '累计里程' }}</div>
@@ -351,7 +399,7 @@
                         <div class="relative z-10 my-auto">
                           <div class="font-mono text-[8px] text-white/60 tracking-widest">{{ isEn ? 'PEAK SPEED' : '今日最高速度' }}</div>
                           <div class="inline-flex items-baseline hero-numeral mt-1">
-                            <span class="text-6xl font-[200] text-white drop-shadow-lg">885</span>
+                            <span class="text-6xl font-[200] text-white drop-shadow-lg tabular-nums">{{ simInt }}</span>
                             <span class="text-[10px] font-mono text-white/60 ml-1">KM/H</span>
                           </div>
                           <p class="text-[10.5px] text-white font-medium leading-relaxed mt-3 whitespace-pre-line drop-shadow">
@@ -365,7 +413,7 @@
 
                         <div class="relative z-10 grid grid-cols-4 gap-1 py-2 border-y border-white/15 text-[8.5px] font-mono">
                           <div><div class="text-white/50">AVG</div><div class="text-white mt-0.5">812</div></div>
-                          <div class="border-l border-white/15"><div class="text-white/50">ALT</div><div class="text-white mt-0.5">10600</div></div>
+                          <div class="border-l border-white/15"><div class="text-white/50">ALT</div><div class="text-white mt-0.5 tabular-nums">{{ simAltM }}</div></div>
                           <div class="border-l border-white/15"><div class="text-white/50">DIST</div><div class="text-white mt-0.5">1240</div></div>
                           <div class="border-l border-white/15"><div class="text-white/50">TIME</div><div class="text-white mt-0.5">01:32</div></div>
                         </div>
@@ -399,10 +447,10 @@
                             class="inline-flex items-baseline hero-numeral transition-colors duration-300"
                             :style="{ color: activeHudColor.hex, textShadow: `0 0 32px ${activeHudColor.glow}` }"
                           >
-                            <span class="text-7xl font-[200]">118</span>
-                            <span class="text-2xl font-[200] opacity-45">.5</span>
+                            <span class="text-7xl font-[200] tabular-nums">{{ simInt }}</span>
+                            <span class="text-2xl font-[200] opacity-45 tabular-nums">.{{ simDec }}</span>
                           </div>
-                          <div class="mt-2 font-mono text-[10px] tracking-[0.24em] text-white/55">KM/H · ALT 420 M</div>
+                          <div class="mt-2 font-mono text-[10px] tracking-[0.24em] text-white/55 tabular-nums">KM/H · ALT {{ simAltM }} M</div>
                         </div>
                       </div>
 
@@ -414,21 +462,74 @@
 
                   <!-- 真机底部固定 iOS TabBar -->
                   <div class="w-full h-14 bg-[#0b0b0e]/95 border-t border-white/[0.08] px-6 flex items-center justify-around text-[9px] shrink-0 relative z-20">
-                    <button type="button" @click="activeHeroScreen = 0" class="flex flex-col items-center cursor-pointer" :class="activeHeroScreen <= 1 ? 'text-white font-semibold' : 'text-zinc-500'">
+                    <button type="button" @click="activeHeroScreen = 0; playTactileTick(soundEnabled)" class="flex flex-col items-center cursor-pointer" :class="activeHeroScreen <= 1 ? 'text-white font-semibold' : 'text-zinc-500'">
                       <Gauge class="w-4 h-4 mb-0.5 stroke-[1.7]" />
                       <span>{{ isEn ? 'Speed' : '测速' }}</span>
                     </button>
-                    <button type="button" @click="activeHeroScreen = 2" class="flex flex-col items-center cursor-pointer" :class="activeHeroScreen === 2 ? 'text-white font-semibold' : 'text-zinc-500'">
+                    <button type="button" @click="activeHeroScreen = 2; playTactileTick(soundEnabled)" class="flex flex-col items-center cursor-pointer" :class="activeHeroScreen === 2 ? 'text-white font-semibold' : 'text-zinc-500'">
                       <Award class="w-4 h-4 mb-0.5 stroke-[1.7]" />
                       <span>{{ isEn ? 'Card' : '证书' }}</span>
                     </button>
-                    <button type="button" @click="activeHeroScreen = 3" class="flex flex-col items-center cursor-pointer" :class="activeHeroScreen === 3 ? 'text-white font-semibold' : 'text-zinc-500'">
+                    <button type="button" @click="activeHeroScreen = 3; playTactileTick(soundEnabled)" class="flex flex-col items-center cursor-pointer" :class="activeHeroScreen === 3 ? 'text-white font-semibold' : 'text-zinc-500'">
                       <SlidersHorizontal class="w-4 h-4 mb-0.5 stroke-[1.7]" />
                       <span>{{ isEn ? 'HUD' : '投影' }}</span>
                     </button>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- 交互式飞行推杆与起飞模拟控制器 -->
+          <div class="relative z-20 mt-5 w-full max-w-[320px] px-3.5 py-2.5 rounded-2xl bg-[#101014]/92 backdrop-blur-xl border border-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.09)]">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <button
+                type="button"
+                @click="triggerTakeoffSim"
+                class="px-2.5 py-1 rounded-full bg-white text-black text-[10.5px] font-semibold hover:bg-zinc-100 btn-spring cursor-pointer inline-flex items-center space-x-1 whitespace-nowrap"
+              >
+                <RotateCcw v-if="!isSimulating && simSpeedKmh >= 880" class="w-3 h-3 stroke-[2.2]" />
+                <Play v-else class="w-3 h-3 fill-current" />
+                <span>
+                  {{
+                    isSimulating
+                      ? (isEn ? 'Climbing...' : '加速攀升中')
+                      : simSpeedKmh >= 880
+                        ? (isEn ? 'Simulate Takeoff' : '模拟起飞')
+                        : (isEn ? 'Takeoff 0→885' : '起飞演练')
+                  }}
+                </span>
+              </button>
+
+              <div class="flex items-center space-x-2">
+                <span class="font-mono text-[10.5px] text-white/90 tabular-nums">{{ simInt }} km/h</span>
+                <button
+                  type="button"
+                  @click="soundEnabled = !soundEnabled; playTactileTick(soundEnabled)"
+                  class="p-1 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-zinc-400 hover:text-white transition cursor-pointer"
+                  :title="isEn ? 'Toggle mechanical sound' : '开关机械阻尼音效'"
+                >
+                  <Volume2 v-if="soundEnabled" class="w-3 h-3" />
+                  <VolumeX v-else class="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            <input
+              type="range"
+              min="0"
+              max="900"
+              step="1"
+              :value="Math.round(simSpeedKmh)"
+              @input="onSliderInput"
+              class="velocity-slider w-full cursor-pointer"
+              :aria-label="isEn ? 'Simulate speed throttle' : '滑动模拟速度推杆'"
+            />
+            <div class="mt-1 flex items-center justify-between font-mono text-[9px] text-zinc-500">
+              <span>0</span>
+              <span>120</span>
+              <span>348</span>
+              <span>885</span>
             </div>
           </div>
         </div>
@@ -468,7 +569,7 @@
               v-for="(tier, idx) in playgroundTiers"
               :key="tier.kmh"
               type="button"
-              @click="selectedTierIndex = idx; playgroundVariant = 0"
+              @click="selectedTierIndex = idx; playgroundVariant = 0; playTactileTick(soundEnabled)"
               class="p-4 rounded-2xl border text-left transition-all cursor-pointer btn-spring relative overflow-hidden"
               :class="
                 selectedTierIndex === idx
@@ -503,7 +604,7 @@
                 v-for="mat in cardMaterials"
                 :key="mat.id"
                 type="button"
-                @click="activeCardMaterial = mat.id"
+                @click="activeCardMaterial = mat.id; playTactileTick(soundEnabled)"
                 class="px-3 py-2.5 rounded-xl border text-left flex items-center space-x-2.5 transition cursor-pointer btn-spring"
                 :class="
                   activeCardMaterial === mat.id
@@ -893,6 +994,59 @@
 
     <div class="max-w-6xl mx-auto px-5 sm:px-8"><div class="hairline-divider"></div></div>
 
+    <!-- 4.5 极简三列硬核参数对比表 -->
+    <section id="compare" class="reveal-up relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+      <div class="mb-10">
+        <div class="font-mono text-[11px] tracking-[0.22em] text-zinc-500 uppercase mb-2">
+          SPECIFICATION COMPARISON
+        </div>
+        <h2 class="font-display text-2xl sm:text-4xl font-medium metallic-text tracking-tight">
+          {{ isEn ? 'Why Precision Travelers Switch to Velocity' : '为什么挑剔的出行者会换掉传统测速 App' }}
+        </h2>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden border border-white/[0.12] bg-[#0c0c10]/90 shadow-[0_24px_70px_rgba(0,0,0,0.75)]">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[600px] text-left border-collapse text-[13px]">
+            <thead>
+              <tr class="border-b border-white/[0.1] bg-white/[0.03]">
+                <th class="py-4 px-5 font-mono text-[10.5px] tracking-[0.18em] text-zinc-500 uppercase w-[34%]">
+                  {{ isEn ? 'CAPABILITY' : '核心维度' }}
+                </th>
+                <th class="py-4 px-5 bg-white/[0.06] border-x border-white/[0.1] w-[24%]">
+                  <div class="flex items-center space-x-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_#fff]"></span>
+                    <span class="font-mono text-xs font-semibold tracking-[0.18em] text-white">VELOCITY</span>
+                  </div>
+                </th>
+                <th class="py-4 px-5 font-medium text-zinc-400 w-[21%]">
+                  {{ isEn ? 'Typical Free Apps' : '常规免费测速 App' }}
+                </th>
+                <th class="py-4 px-5 font-medium text-zinc-400 w-[21%]">
+                  {{ isEn ? 'Built-in Compass' : '系统自带指南针/海拔' }}
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06]">
+              <tr v-for="row in comparisonRows" :key="row.label" class="hover:bg-white/[0.02] transition">
+                <td class="py-3.5 px-5 text-zinc-300 font-medium">{{ row.label }}</td>
+                <td class="py-3.5 px-5 bg-white/[0.045] border-x border-white/[0.08] text-white font-semibold">
+                  <div class="inline-flex items-center space-x-1.5">
+                    <Check class="w-3.5 h-3.5 text-[#e2c799] shrink-0" />
+                    <span>{{ row.velocity }}</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-5 text-zinc-500">{{ row.others }}</td>
+                <td class="py-3.5 px-5 text-zinc-500">{{ row.builtin }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-5 sm:px-8"><div class="hairline-divider"></div></div>
+
     <!-- 5. 硬件级多端拓展坞与徕卡取景框扫码台 -->
     <section id="download" class="reveal-up relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
       <div
@@ -956,10 +1110,65 @@
               <div class="text-[11px] text-zinc-400 mt-1">{{ isEn ? 'Home Screen App & Store Beta' : '3 秒装进桌面 / 商店内测' }}</div>
             </button>
           </div>
+
+          <!-- Android 安全签名与权限透明铭牌 -->
+          <details class="rounded-2xl bg-black/50 border border-white/[0.1] overflow-hidden group">
+            <summary class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none">
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono text-zinc-300">
+                <Shield class="w-3.5 h-3.5 text-[#e2c799] shrink-0" />
+                <span>v1.0.0 · 3.6 MB · Android 8.0+ · {{ isEn ? 'Zero Ads · Official Release Signature' : '零广告零后台 · 官方正式签名' }}</span>
+              </div>
+              <span class="text-[11px] text-zinc-400 group-hover:text-white inline-flex items-center space-x-1 whitespace-nowrap">
+                <span>{{ isEn ? 'Permissions & SHA-256' : '查看权限清单与 SHA-256 校验' }}</span>
+                <ChevronDown class="w-3.5 h-3.5 group-open:rotate-180 transition-transform" />
+              </span>
+            </summary>
+            <div class="px-4 pb-4 pt-3 border-t border-white/[0.08] space-y-2.5 text-[11.5px] text-zinc-400">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[10.5px]">
+                <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <div class="text-white">ACCESS_FINE_LOCATION</div>
+                  <div class="text-zinc-500 mt-0.5 font-sans">{{ isEn ? 'Precision GPS speed & altitude' : '高精 GPS 测速与海拔' }}</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <div class="text-white">ACCESS_COARSE_LOCATION</div>
+                  <div class="text-zinc-500 mt-0.5 font-sans">{{ isEn ? 'Assisted location lock' : '辅助卫星定位' }}</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <div class="text-white">INTERNET</div>
+                  <div class="text-zinc-500 mt-0.5 font-sans">{{ isEn ? 'Optional font & update check' : '可选字体 / 版本更新' }}</div>
+                </div>
+              </div>
+              <div class="text-[11px] text-zinc-300">
+                {{ isEn ? 'Never accesses: Contacts · Photo storage · Call logs · Background tracking' : '绝不申请：不读取通讯录 · 不读取相册存储 · 不读取通话记录 · 不后台驻留' }}
+              </div>
+              <div class="p-2.5 rounded-xl bg-black/60 border border-white/[0.06] font-mono text-[10px] text-zinc-400 break-all">
+                <span class="text-zinc-500 mr-1.5">SHA-256:</span>96c129e228bd0ca7b7a2a280104c0707ff9905ed6dd5cce457e595e4c70433d0
+              </div>
+            </div>
+          </details>
         </div>
 
-        <!-- 右侧徕卡旁轴取景框 QR 底座 -->
+        <!-- 右侧徕卡旁轴取景框双码切换底座 -->
         <div class="lg:col-span-4 flex flex-col items-center justify-center p-7 rounded-3xl bg-black/75 border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_20px_50px_rgba(0,0,0,0.85)] text-center relative">
+          <div class="inline-flex items-center p-1 rounded-full bg-white/[0.06] border border-white/[0.12] mb-4">
+            <button
+              type="button"
+              @click="activeQrMode = 'apk'; playTactileTick(soundEnabled)"
+              class="px-3 py-1 rounded-full text-[10.5px] font-medium transition cursor-pointer whitespace-nowrap"
+              :class="activeQrMode === 'apk' ? 'bg-white text-black font-semibold' : 'text-zinc-400 hover:text-white'"
+            >
+              {{ isEn ? 'APK QR' : '安卓 APK 码' }}
+            </button>
+            <button
+              type="button"
+              @click="activeQrMode = 'web'; playTactileTick(soundEnabled)"
+              class="px-3 py-1 rounded-full text-[10.5px] font-medium transition cursor-pointer whitespace-nowrap"
+              :class="activeQrMode === 'web' ? 'bg-white text-black font-semibold' : 'text-zinc-400 hover:text-white'"
+            >
+              {{ isEn ? 'Web QR' : '网页测速码' }}
+            </button>
+          </div>
+
           <div class="relative p-3">
             <!-- 取景框四角准星 -->
             <span class="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-white/55"></span>
@@ -968,13 +1177,27 @@
             <span class="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-white/55"></span>
 
             <div class="w-36 h-36 rounded-2xl bg-white p-2.5 shadow-[0_14px_40px_rgba(255,255,255,0.16)]">
-              <img src="/qr-app.svg" alt="QR Code for Velocity Web App" class="w-full h-full object-contain" />
+              <img
+                :src="activeQrMode === 'apk' ? '/qr-apk.svg' : '/qr-app.svg'"
+                :alt="activeQrMode === 'apk' ? 'QR Code for Android APK' : 'QR Code for Velocity Web App'"
+                class="w-full h-full object-contain"
+              />
             </div>
           </div>
           <div class="text-xs font-medium text-white mt-3.5">
-            {{ isEn ? 'Scan with Phone Camera' : '手机相机扫码，直接开始测速' }}
+            {{
+              activeQrMode === 'apk'
+                ? (isEn ? 'Scan to download Android APK' : '手机扫码，直接下载安卓安装包')
+                : (isEn ? 'Scan to open Web Speedometer' : '手机相机扫码，直接开始测速')
+            }}
           </div>
-          <div class="font-mono text-[10.5px] text-zinc-500 mt-1">https://velocitygps.dev/?app=1</div>
+          <div class="font-mono text-[10px] text-zinc-500 mt-1 break-all">
+            {{
+              activeQrMode === 'apk'
+                ? 'velocitygps.dev/downloads/Velocity-Android.apk'
+                : 'velocitygps.dev/?app=1'
+            }}
+          </div>
         </div>
       </div>
     </section>
@@ -1082,7 +1305,7 @@
     </section>
 
     <!-- 8. 官方页脚 -->
-    <footer class="relative z-10 border-t border-white/[0.08] py-10 px-5 sm:px-8 bg-[#050507]/70">
+    <footer class="relative z-10 border-t border-white/[0.08] pt-10 pb-28 md:pb-10 px-5 sm:px-8 bg-[#050507]/70">
       <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
         <div class="flex items-center space-x-2.5">
           <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
@@ -1164,6 +1387,9 @@
               <span>{{ isEn ? 'Download Android APK (v1.0.0)' : '下载 Android 正式安装包 (.apk)' }}</span>
             </a>
 
+            <div class="text-center text-[10.5px] text-zinc-400">
+              v1.0.0 · 3.6 MB · {{ isEn ? 'Zero Ads · Location Permission Only' : '零广告 · 仅需定位权限' }}
+            </div>
             <div class="text-center text-[10.5px] text-zinc-500">
               {{ isEn ? 'Android 8.0+ · Signed official release package' : '微信内如无法下载，请点右上角「在浏览器中打开」即可直装' }}
             </div>
@@ -1195,6 +1421,45 @@
         </div>
       </div>
     </Transition>
+
+    <!-- 移动端底部悬浮轻转化栏 (下滑后显示，打开弹窗时自动隐藏) -->
+    <Transition name="modal">
+      <div
+        v-if="showStickyMobileBar && !showDownloadModal"
+        class="fixed bottom-4 inset-x-4 z-30 md:hidden px-4 py-2.5 rounded-full bg-[#0f0f14]/90 backdrop-blur-2xl border border-white/[0.16] shadow-[0_18px_46px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-3"
+      >
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#fff] shrink-0"></span>
+          <div class="min-w-0 leading-tight">
+            <div class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-white">VELOCITY</div>
+            <div class="text-[10px] text-zinc-400 truncate">
+              {{
+                devicePlatform === 'android'
+                  ? (isEn ? 'v1.0.0 · 3.6 MB · Zero Ads' : 'v1.0.0 · 3.6 MB · 零广告')
+                  : (isEn ? 'Offline Airplane Mode' : '离线飞行模式可用')
+              }}
+            </div>
+          </div>
+        </div>
+
+        <a
+          v-if="devicePlatform === 'android'"
+          href="/downloads/Velocity-Android.apk"
+          download="Velocity-Android.apk"
+          class="px-4 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold whitespace-nowrap shrink-0 btn-spring"
+        >
+          {{ isEn ? 'Get APK' : '下载 APK' }}
+        </a>
+        <button
+          v-else
+          type="button"
+          @click="$emit('launchApp')"
+          class="px-4 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold whitespace-nowrap shrink-0 btn-spring cursor-pointer"
+        >
+          {{ isEn ? 'Open App' : '立即测速' }}
+        </button>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -1202,6 +1467,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { AppSettings } from '../types'
 import { getSpeedViralInsight } from '../services/i18n'
+import { playTactileTick } from '../services/audioCallouts'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -1215,10 +1481,15 @@ import {
   Camera,
   Maximize2,
   ShieldCheck,
+  Shield,
   Download,
   ChevronRight,
   ChevronDown,
   Check,
+  Play,
+  RotateCcw,
+  Volume2,
+  VolumeX,
   X
 } from 'lucide-vue-next'
 
@@ -1234,8 +1505,14 @@ const emit = defineEmits<{
 const isEn = computed(() => props.settings.language === 'en')
 
 const activeHeroScreen = ref(0)
-const heroLiveDecimal = ref(4)
+const simSpeedKmh = ref(885.4)
+const isSimulating = ref(false)
+const soundEnabled = ref(true)
+const simGForce = ref(0.04)
 const activeHudTint = ref<'white' | 'titanium' | 'champagne'>('white')
+const activeQrMode = ref<'apk' | 'web'>('apk')
+const devicePlatform = ref<'android' | 'ios' | 'desktop'>('desktop')
+const showStickyMobileBar = ref(false)
 
 const selectedTierIndex = ref(3)
 const playgroundVariant = ref(0)
@@ -1244,13 +1521,83 @@ const activeCardMaterial = ref<'obsidian' | 'titanium' | 'sand' | 'photo'>('phot
 const showDownloadModal = ref(false)
 const hasNativeInstallPrompt = ref(false)
 let deferredPrompt: any = null
+let simRafId: number | null = null
+let lastSliderTickBucket = -1
+
+const simInt = computed(() => Math.floor(simSpeedKmh.value))
+const simDec = computed(() => Math.floor((simSpeedKmh.value % 1) * 10))
+const simMach = computed(() => (simSpeedKmh.value / 1080).toFixed(2))
+const simPeak = computed(() => Math.max(892, Math.round(simSpeedKmh.value)))
+const simAltM = computed(() => {
+  const s = simSpeedKmh.value
+  if (s < 5) return 12
+  if (s < 220) return Math.round(12 + (s / 220) * 150)
+  return Math.round(162 + ((s - 220) / 665.4) * 10438)
+})
+
+function cancelSim() {
+  if (simRafId !== null) {
+    window.cancelAnimationFrame(simRafId)
+    simRafId = null
+  }
+  isSimulating.value = false
+}
+
+function triggerTakeoffSim() {
+  playTactileTick(soundEnabled.value)
+  cancelSim()
+  isSimulating.value = true
+  const start = performance.now()
+  const durationMs = 4200
+  const targetKmh = 885.4
+  const easeInOutCubic = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - start) / durationMs)
+    const speed = targetKmh * easeInOutCubic(progress)
+    simSpeedKmh.value = speed
+    simGForce.value =
+      speed >= 50 && speed <= 320
+        ? 0.38
+        : speed > 320 && speed < 820
+          ? 0.16
+          : 0.04
+    if (progress < 1) {
+      simRafId = window.requestAnimationFrame(step)
+    } else {
+      simSpeedKmh.value = targetKmh
+      simGForce.value = 0.04
+      isSimulating.value = false
+      simRafId = null
+    }
+  }
+  simRafId = window.requestAnimationFrame(step)
+}
+
+function onSliderInput(e: Event) {
+  cancelSim()
+  const val = Number((e.target as HTMLInputElement).value)
+  const clamped = Math.max(0, Math.min(900, Number.isFinite(val) ? val : 0))
+  simSpeedKmh.value = clamped
+  simGForce.value =
+    clamped >= 50 && clamped <= 320 ? 0.32 : clamped > 320 && clamped < 820 ? 0.14 : 0.04
+  const bucket = Math.floor(clamped / 25)
+  if (bucket !== lastSliderTickBucket) {
+    lastSliderTickBucket = bucket
+    playTactileTick(soundEnabled.value)
+  }
+}
+
+function onScroll() {
+  showStickyMobileBar.value = window.scrollY > 460
+}
 
 // 3D 视差控制状态 (移动端保持平面 0° 零偏移，桌面端呈现精巧工程斜角并随指针呼吸)
 const isCoarsePointer = ref(false)
 const heroTilt = ref({ rx: 3.5, ry: -9 })
 const cardTilt = ref({ rx: 0, ry: 0 })
 
-let heroPulseTimer: number | null = null
 let revealObserver: IntersectionObserver | null = null
 
 function updatePointerCapable() {
@@ -1324,15 +1671,21 @@ function onBeforeInstallPrompt(e: Event) {
 }
 
 onMounted(() => {
+  if (typeof navigator !== 'undefined') {
+    const ua = navigator.userAgent || ''
+    if (/Android/i.test(ua)) {
+      devicePlatform.value = 'android'
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      devicePlatform.value = 'ios'
+    } else {
+      devicePlatform.value = 'desktop'
+    }
+  }
   updatePointerCapable()
   window.addEventListener('resize', updatePointerCapable)
   window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
-
-  heroPulseTimer = window.setInterval(() => {
-    const seq = [4, 6, 3, 5, 2, 4]
-    const nextIdx = (seq.indexOf(heroLiveDecimal.value) + 1) % seq.length
-    heroLiveDecimal.value = seq[nextIdx]
-  }, 1500)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
 
   const sections = document.querySelectorAll('.reveal-up')
   if (typeof IntersectionObserver !== 'undefined') {
@@ -1356,7 +1709,8 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('resize', updatePointerCapable)
   window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt)
-  if (heroPulseTimer) window.clearInterval(heroPulseTimer)
+  window.removeEventListener('scroll', onScroll)
+  cancelSim()
   revealObserver?.disconnect()
 })
 
@@ -1378,20 +1732,24 @@ const heroBadgeTop = computed(() => {
     case 3:
       return { kicker: 'OLED OPTICS', value: '0% NIGHT GLARE' }
     default:
-      return { kicker: 'WGS84 ALTITUDE', value: '10,600 m · REAL' }
+      return { kicker: 'WGS84 ALTITUDE', value: `${simAltM.value.toLocaleString()} m · REAL` }
   }
 })
 
 const heroBadgeBottom = computed(() => {
   switch (activeHeroScreen.value) {
     case 1:
-      return { kicker: 'KALMAN FILTER', value: 'ZERO DRIFT LOCK' }
+      return { kicker: 'KALMAN FILTER', value: `+${simGForce.value.toFixed(2)} G · LOCK` }
     case 2:
       return { kicker: 'SERIAL STAMP', value: 'FOUNDER EDITION' }
     case 3:
       return { kicker: 'REFLECTION', value: 'MIRROR OPTICS' }
     default:
-      return { kicker: 'CRUISE VELOCITY', value: 'MACH 0.82 · LOCK' }
+      return simSpeedKmh.value >= 270
+        ? { kicker: 'CRUISE VELOCITY', value: `MACH ${simMach.value} · LOCK` }
+        : simSpeedKmh.value >= 5
+          ? { kicker: 'FLIGHT PHASE', value: 'TAKEOFF RAMP' }
+          : { kicker: 'STATUS', value: 'STATIONARY · 0.0' }
   }
 })
 
@@ -1468,6 +1826,7 @@ const heroDeviceTabs = computed(() =>
 const previewDialTicks = computed(() => {
   const ticks = []
   const total = 60
+  const activeCount = Math.round((simSpeedKmh.value / 900) * total)
   for (let i = 0; i <= total; i++) {
     const major = i % 5 === 0
     const rad = ((135 + (i / total) * 270) * Math.PI) / 180
@@ -1476,7 +1835,7 @@ const previewDialTicks = computed(() => {
     ticks.push({
       i,
       major,
-      active: i <= 52,
+      active: i <= activeCount,
       x1: 120 + r1 * Math.cos(rad),
       y1: 120 + r1 * Math.sin(rad),
       x2: 120 + r2 * Math.cos(rad),
@@ -1485,6 +1844,26 @@ const previewDialTicks = computed(() => {
   }
   return ticks
 })
+
+const comparisonRows = computed(() =>
+  isEn.value
+    ? [
+        { label: 'Airplane Mode Speed & Altitude', velocity: 'WGS84 Real (10,600 m)', others: 'Often blank or fake', builtin: 'Cabin pressure (~2,100 m)' },
+        { label: 'Ads & Interstitial Popups', velocity: 'Zero Ads Forever', others: 'Frequent full-screen ads', builtin: 'None' },
+        { label: 'Location & Photo Privacy', velocity: '100% On-Device', others: 'Account & cloud sync', builtin: 'On-Device' },
+        { label: 'Installer Package Size', velocity: '3.6 MB APK', others: '80–160 MB', builtin: 'System built-in' },
+        { label: 'Stationary Drift Lock', velocity: 'Kalman 0.0 Lock', others: 'Jumps 2–5 km/h', builtin: 'No speedometer' },
+        { label: 'Pricing Model', velocity: 'Core Free · No Sub', others: '$4.99/mo subscription', builtin: 'Free' }
+      ]
+    : [
+        { label: '飞行模式测速与真实海拔', velocity: 'WGS84 真海拔 (10,600 m)', others: '常无数据或偏移', builtin: '仅读机舱气压 (~2,100 m)' },
+        { label: '广告与开屏弹窗', velocity: '永久零广告', others: '频繁开屏 / 插屏广告', builtin: '无广告' },
+        { label: '轨迹与实景照片隐私', velocity: '100% 留存本地', others: '需登录 / 云端上传', builtin: '本地处理' },
+        { label: '安装包体积', velocity: '3.6 MB 极简直装', others: '80–160 MB', builtin: '系统预置' },
+        { label: '静止防漂移锁死', velocity: '卡尔曼 0.0 死锁', others: '原地跳字 2–5 km/h', builtin: '无测速功能' },
+        { label: '收费方式', velocity: '核心永久免费 · 无订阅', others: '常见包月订阅', builtin: '免费' }
+      ]
+)
 
 const playgroundTiers = computed(() =>
   isEn.value
