@@ -222,8 +222,8 @@
         text-decoration: none;
       }
       .footer-links a:hover { color: #ffffff; }
-      [data-lang="en"] { display: none; }
-      html.lang-en [data-lang="zh"] { display: none; }
+      html:not(.lang-en) [data-lang="en"] { display: none !important; }
+      html.lang-en [data-lang="zh"] { display: none !important; }
       html.lang-en [data-lang="en"] { display: block; }
       html.lang-en span[data-lang="en"], html.lang-en a[data-lang="en"] { display: inline-flex; }
       span[data-lang="zh"], a[data-lang="zh"] { display: inline-flex; }

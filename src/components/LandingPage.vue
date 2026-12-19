@@ -1056,8 +1056,8 @@
           <div class="font-mono text-[11px] tracking-[0.22em] text-zinc-400 uppercase">
             MULTI-PLATFORM HARDWARE DOCK · WEB · IOS · ANDROID
           </div>
-          <h2 class="font-display text-2xl sm:text-4xl font-medium metallic-text tracking-tight">
-            {{ isEn ? 'Download Official Android APK, or Launch on Web' : '提供 Android 官方安装包，也支持网页即开即测' }}
+          <h2 class="font-display text-2xl sm:text-4xl font-medium metallic-text tracking-tight whitespace-pre-line">
+            {{ isEn ? 'Download Official Android APK,\nor Launch Instantly on Web' : 'Android 官方安装包直下，\n也支持网页即开即测' }}
           </h2>
           <p class="text-sm text-zinc-400 leading-relaxed max-w-2xl">
             {{
@@ -1191,10 +1191,10 @@
                 : (isEn ? 'Scan to open Web Speedometer' : '手机相机扫码，直接开始测速')
             }}
           </div>
-          <div class="font-mono text-[10px] text-zinc-500 mt-1 break-all">
+          <div class="font-mono text-[10px] text-zinc-500 mt-1 whitespace-nowrap">
             {{
               activeQrMode === 'apk'
-                ? 'velocitygps.dev/downloads/Velocity-Android.apk'
+                ? 'Velocity-Android.apk · v1.0.0'
                 : 'velocitygps.dev/?app=1'
             }}
           </div>
