@@ -44,7 +44,8 @@ export default defineConfig({
         navigateFallbackDenylist: [
           /^\/(privacy|support|beta|airplane-speedometer|train-speed-test|windshield-hud|download)(\.html)?$/,
           /^\/downloads\//,
-          /^\/llms(-full)?\.txt$/
+          /^\/llms(-full)?\.txt$/,
+          /^\/velocity-indexnow-.*\.txt$/
         ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
