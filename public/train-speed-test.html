@@ -7,6 +7,9 @@
     <title>Bullet Train Speed Test Online — Fuxing, Shinkansen & Eurostar | 高铁实时测速网页指南</title>
     <meta name="description" content="Measure real-time high-speed rail velocity on China Fuxing (350 km/h), Shinkansen (320 km/h), and Eurostar/TGV (300 km/h) with zero ads and Kalman 60 FPS smoothing." />
     <link rel="canonical" href="https://velocitygps.dev/train-speed-test" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://velocitygps.dev/train-speed-test" />
+    <link rel="alternate" hreflang="en" href="https://velocitygps.dev/en/train-speed-test" />
+    <link rel="alternate" hreflang="x-default" href="https://velocitygps.dev/en/train-speed-test" />
     <link rel="icon" type="image/svg+xml" href="/flight-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content="article" />
@@ -301,7 +304,12 @@
       }
       function toggleLang() {
         var next = document.documentElement.classList.contains('lang-en') ? 'zh' : 'en';
-        applyLang(next, true);
+        if (next === 'en') {
+          try { localStorage.setItem('velocity_lang_manual_v1', 'en'); } catch (e) {}
+          window.location.href = '/en/train-speed-test';
+          return;
+        }
+        applyLang('zh', true);
       }
       (function init() {
         var params = new URLSearchParams(window.location.search);

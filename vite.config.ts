@@ -43,6 +43,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         navigateFallbackDenylist: [
           /^\/(privacy|support|beta|airplane-speedometer|train-speed-test|windshield-hud|download)(\.html)?$/,
+          /^\/en\//,
           /^\/downloads\//,
           /^\/llms(-full)?\.txt$/,
           /^\/velocity-indexnow-.*\.txt$/

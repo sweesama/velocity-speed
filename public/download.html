@@ -7,6 +7,9 @@
     <title>Download Velocity — Official Signed Android APK (3.6 MB) & iPhone Offline App</title>
     <meta name="description" content="Download the official signed Velocity-Android.apk (v1.0.0, 3.6 MB, zero ads, SHA-256 verified) or install Velocity offline on iPhone Safari in 3 seconds." />
     <link rel="canonical" href="https://velocitygps.dev/download" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://velocitygps.dev/download" />
+    <link rel="alternate" hreflang="en" href="https://velocitygps.dev/en/download" />
+    <link rel="alternate" hreflang="x-default" href="https://velocitygps.dev/en/download" />
     <link rel="icon" type="image/svg+xml" href="/flight-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -323,7 +326,12 @@
       }
       function toggleLang() {
         var next = document.documentElement.classList.contains('lang-en') ? 'zh' : 'en';
-        applyLang(next, true);
+        if (next === 'en') {
+          try { localStorage.setItem('velocity_lang_manual_v1', 'en'); } catch (e) {}
+          window.location.href = '/en/download';
+          return;
+        }
+        applyLang('zh', true);
       }
       (function init() {
         var params = new URLSearchParams(window.location.search);

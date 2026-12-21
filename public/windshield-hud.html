@@ -7,6 +7,9 @@
     <title>Free Car Windshield HUD App — Nighttime Optical Projection | 手机前挡玻璃 HUD 投影指南</title>
     <meta name="description" content="Turn your smartphone into a glare-free nighttime car windshield HUD with pure OLED black background, horizontal mirror flip, and Optical White, Titanium, or Champagne tints." />
     <link rel="canonical" href="https://velocitygps.dev/windshield-hud" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://velocitygps.dev/windshield-hud" />
+    <link rel="alternate" hreflang="en" href="https://velocitygps.dev/en/windshield-hud" />
+    <link rel="alternate" hreflang="x-default" href="https://velocitygps.dev/en/windshield-hud" />
     <link rel="icon" type="image/svg+xml" href="/flight-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content="article" />
@@ -288,7 +291,12 @@
       }
       function toggleLang() {
         var next = document.documentElement.classList.contains('lang-en') ? 'zh' : 'en';
-        applyLang(next, true);
+        if (next === 'en') {
+          try { localStorage.setItem('velocity_lang_manual_v1', 'en'); } catch (e) {}
+          window.location.href = '/en/windshield-hud';
+          return;
+        }
+        applyLang('zh', true);
       }
       (function init() {
         var params = new URLSearchParams(window.location.search);

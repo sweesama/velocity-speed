@@ -71,10 +71,10 @@ Apple prohibits direct APK/IPA installation from third-party websites. iPhone us
 ## Canonical URLs
 
 - https://velocitygps.dev/
-- https://velocitygps.dev/airplane-speedometer
-- https://velocitygps.dev/train-speed-test
-- https://velocitygps.dev/windshield-hud
-- https://velocitygps.dev/download
+- https://velocitygps.dev/en/airplane-speedometer (ZH: https://velocitygps.dev/airplane-speedometer)
+- https://velocitygps.dev/en/train-speed-test (ZH: https://velocitygps.dev/train-speed-test)
+- https://velocitygps.dev/en/windshield-hud (ZH: https://velocitygps.dev/windshield-hud)
+- https://velocitygps.dev/en/download (ZH: https://velocitygps.dev/download)
 - https://velocitygps.dev/beta
 - https://velocitygps.dev/support
 - https://velocitygps.dev/privacy
