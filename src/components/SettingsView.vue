@@ -496,8 +496,8 @@
               <div class="font-mono text-[10.5px] text-zinc-400 truncate mt-0.5">
                 {{
                   settings.language === 'en'
-                    ? 'v1.0.0 · 3.6 MB · Zero Ads'
-                    : 'v1.0.0 · 3.6 MB · 零广告零后台'
+                    ? 'v1.0.1 · 7.5 MB · Zero Ads'
+                    : 'v1.0.1 · 7.5 MB · 零广告零后台'
                 }}
               </div>
             </div>

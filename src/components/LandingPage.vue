@@ -94,7 +94,7 @@
                 class="cta-shimmer px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_40px_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.08)] inline-flex items-center justify-center space-x-2 whitespace-nowrap"
               >
                 <Download class="w-4 h-4 stroke-[2.1]" />
-                <span>{{ isEn ? 'Download Android APK · 3.6 MB' : '下载 Android 安装包 · 3.6 MB' }}</span>
+                <span>{{ isEn ? 'Download Android APK · 7.5 MB' : '下载 Android 安装包 · 7.5 MB' }}</span>
               </a>
               <button
                 type="button"
@@ -132,7 +132,7 @@
                 class="px-4 py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.12] text-zinc-300 hover:text-white font-medium text-xs btn-spring inline-flex items-center justify-center space-x-1.5 whitespace-nowrap"
               >
                 <Download class="w-3.5 h-3.5 stroke-[1.9]" />
-                <span>{{ isEn ? 'Download Android APK · 3.6 MB' : '下载 Android APK · 3.6 MB' }}</span>
+                <span>{{ isEn ? 'Download Android APK · 7.5 MB' : '下载 Android APK · 7.5 MB' }}</span>
               </a>
             </template>
 
@@ -154,7 +154,7 @@
                 class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
               >
                 <Download class="w-4 h-4 stroke-[1.8]" />
-                <span>{{ isEn ? 'Download Android APK · 3.6 MB' : '下载 Android APK · 3.6 MB' }}</span>
+                <span>{{ isEn ? 'Download Android APK · 7.5 MB' : '下载 Android APK · 7.5 MB' }}</span>
               </a>
               <button
                 type="button"
@@ -1081,8 +1081,8 @@
           <p class="text-sm text-zinc-400 leading-relaxed max-w-2xl">
             {{
               isEn
-                ? 'Android users can directly download and install the official signed APK package (v1.0.0) without any app store. iPhone users can add Velocity to Home Screen in 3 seconds or open the Web version anytime — all 100% offline-ready in Airplane Mode.'
-                : '安卓手机可直接下载安装官方签名 APK 安装包（v1.0.0），装好即是独立原生软件；苹果 iPhone 用户可 3 秒添加到主屏幕或直接点开网页版，均可在万米高空飞行模式断网秒开。'
+                ? 'Android users can directly download and install the official signed APK package (v1.0.1) without any app store. iPhone users can add Velocity to Home Screen in 3 seconds or open the Web version anytime — all 100% offline-ready in Airplane Mode.'
+                : '安卓手机可直接下载安装官方签名 APK 安装包（v1.0.1，内置原生卫星定位），装好即是独立原生软件；苹果 iPhone 用户可 3 秒添加到主屏幕或直接点开网页版，均可在万米高空飞行模式断网秒开。'
             }}
           </p>
 
@@ -1099,7 +1099,7 @@
                 <span>{{ isEn ? 'Download Android APK' : '下载 Android 安装包' }}</span>
                 <Download class="w-4 h-4" />
               </div>
-              <div class="text-[11px] opacity-70 mt-1">{{ isEn ? 'v1.0.0 Signed APK · Direct Install' : 'v1.0.0 官方签名版 · 直装免商店' }}</div>
+              <div class="text-[11px] opacity-70 mt-1">{{ isEn ? 'v1.0.1 Native GNSS · Direct Install' : 'v1.0.1 原生定位版 · 直装免商店' }}</div>
             </a>
 
             <!-- Instant Web App -->
@@ -1136,7 +1136,7 @@
             <summary class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none">
               <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono text-zinc-300">
                 <Shield class="w-3.5 h-3.5 text-[#e2c799] shrink-0" />
-                <span>v1.0.0 · 3.6 MB · Android 8.0+ · {{ isEn ? 'Zero Ads · Official Release Signature' : '零广告零后台 · 官方正式签名' }}</span>
+                <span>v1.0.1 · 7.5 MB · Android 8.0+ · {{ isEn ? 'Zero Ads · Official Release Signature' : '零广告零后台 · 官方正式签名' }}</span>
               </div>
               <span class="text-[11px] text-zinc-400 group-hover:text-white inline-flex items-center space-x-1 whitespace-nowrap">
                 <span>{{ isEn ? 'Permissions & SHA-256' : '查看权限清单与 SHA-256 校验' }}</span>
@@ -1162,7 +1162,7 @@
                 {{ isEn ? 'Never accesses: Contacts · Photo storage · Call logs · Background tracking' : '绝不申请：不读取通讯录 · 不读取相册存储 · 不读取通话记录 · 不后台驻留' }}
               </div>
               <div class="p-2.5 rounded-xl bg-black/60 border border-white/[0.06] font-mono text-[10px] text-zinc-400 break-all">
-                <span class="text-zinc-500 mr-1.5">SHA-256:</span>96c129e228bd0ca7b7a2a280104c0707ff9905ed6dd5cce457e595e4c70433d0
+                <span class="text-zinc-500 mr-1.5">SHA-256:</span>1bdb1fb6ea07356fd54493d9335f9d88a4ddd9a8cf711a340706141b42e5e8fd
               </div>
             </div>
           </details>
@@ -1215,7 +1215,7 @@
           <div class="font-mono text-[10px] text-zinc-500 mt-1 whitespace-nowrap">
             {{
               activeQrMode === 'apk'
-                ? 'Velocity-Android.apk · v1.0.0'
+                ? 'Velocity-Android.apk · v1.0.1'
                 : 'velocitygps.dev/?app=1'
             }}
           </div>
@@ -1468,7 +1468,7 @@
               class="cta-shimmer w-full py-3.5 px-4 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-100 btn-spring flex items-center justify-center space-x-2 shadow-[0_10px_28px_rgba(255,255,255,0.16)]"
             >
               <Download class="w-4 h-4 stroke-[2.1]" />
-              <span>{{ isEn ? 'Download Android APK (v1.0.0 · 3.6 MB)' : '下载 Android 正式安装包 (.apk · 3.6 MB)' }}</span>
+              <span>{{ isEn ? 'Download Android APK (v1.0.1 · 7.5 MB)' : '下载 Android 正式安装包 (.apk · 7.5 MB)' }}</span>
             </a>
 
             <button
@@ -1488,7 +1488,7 @@
             </button>
 
             <div class="text-center text-[10.5px] text-zinc-400">
-              v1.0.0 · 3.6 MB · {{ isEn ? 'Zero Ads · Location Permission Only' : '零广告 · 仅需定位权限' }}
+              v1.0.1 · 7.5 MB · {{ isEn ? 'Zero Ads · Location Permission Only' : '零广告 · 仅需定位权限' }}
             </div>
             <div class="text-center text-[10.5px] text-zinc-500">
               {{ isEn ? 'Android 8.0+ · Signed official release package' : '微信内如无法下载，请点右上角「在浏览器中打开」即可直装' }}
@@ -1604,7 +1604,7 @@
             <div class="text-[10px] text-zinc-400 truncate">
               {{
                 devicePlatform === 'android'
-                  ? (isEn ? 'v1.0.0 · 3.6 MB · Zero Ads' : 'v1.0.0 · 3.6 MB · 零广告')
+                  ? (isEn ? 'v1.0.1 · 7.5 MB · Zero Ads' : 'v1.0.1 · 7.5 MB · 零广告')
                   : (isEn ? 'Offline Airplane Mode' : '离线飞行模式可用')
               }}
             </div>
@@ -2090,7 +2090,7 @@ const comparisonRows = computed(() =>
         { label: 'Airplane Mode Speed & Altitude', velocity: 'WGS84 Real (10,600 m)', others: 'Often blank or fake', builtin: 'Cabin pressure (~2,100 m)' },
         { label: 'Ads & Interstitial Popups', velocity: 'Zero Ads Forever', others: 'Frequent full-screen ads', builtin: 'None' },
         { label: 'Location & Photo Privacy', velocity: '100% On-Device', others: 'Account & cloud sync', builtin: 'On-Device' },
-        { label: 'Installer Package Size', velocity: '3.6 MB APK', others: '80–160 MB', builtin: 'System built-in' },
+        { label: 'Installer Package Size', velocity: '7.5 MB APK', others: '80–160 MB', builtin: 'System built-in' },
         { label: 'Stationary Drift Lock', velocity: 'Kalman 0.0 Lock', others: 'Jumps 2–5 km/h', builtin: 'No speedometer' },
         { label: 'Pricing Model', velocity: 'Core Free · No Sub', others: '$4.99/mo subscription', builtin: 'Free' }
       ]
@@ -2098,7 +2098,7 @@ const comparisonRows = computed(() =>
         { label: '飞行模式测速与真实海拔', velocity: 'WGS84 真海拔 (10,600 m)', others: '常无数据或偏移', builtin: '仅读机舱气压 (~2,100 m)' },
         { label: '广告与开屏弹窗', velocity: '永久零广告', others: '频繁开屏 / 插屏广告', builtin: '无广告' },
         { label: '轨迹与实景照片隐私', velocity: '100% 留存本地', others: '需登录 / 云端上传', builtin: '本地处理' },
-        { label: '安装包体积', velocity: '3.6 MB 极简直装', others: '80–160 MB', builtin: '系统预置' },
+        { label: '安装包体积', velocity: '7.5 MB 极简直装', others: '80–160 MB', builtin: '系统预置' },
         { label: '静止防漂移锁死', velocity: '卡尔曼 0.0 死锁', others: '原地跳字 2–5 km/h', builtin: '无测速功能' },
         { label: '收费方式', velocity: '核心永久免费 · 无订阅', others: '常见包月订阅', builtin: '免费' }
       ]

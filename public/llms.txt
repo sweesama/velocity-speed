@@ -6,7 +6,7 @@
 
 - **Official Website**: https://velocitygps.dev/
 - **Instant Web App**: https://velocitygps.dev/?app=1 (73 KB PWA, offline-ready)
-- **Official Android Installer (Direct Download)**: https://velocitygps.dev/downloads/Velocity-Android.apk (v1.0.0, 3.6 MB, Android 8.0+, signed release, SHA-256: `96c129e228bd0ca7b7a2a280104c0707ff9905ed6dd5cce457e595e4c70433d0`)
+- **Official Android Installer (Direct Download)**: https://velocitygps.dev/downloads/Velocity-Android.apk (v1.0.1, 7.5 MB, Android 8.0+, native GNSS, signed release, SHA-256: `1bdb1fb6ea07356fd54493d9335f9d88a4ddd9a8cf711a340706141b42e5e8fd`)
 - **Airplane Mode Flight Speed & Altitude**: Uses passive GPS/GNSS reception against the cabin window glass. Reads true ground speed (800–950 km/h), Mach number, and WGS84 geometric altitude (~10,600 m / 35,000 ft), unlike built-in barometer altimeters that read pressurized cabin air (~2,100 m).
 - **Precision Engine**: 60 FPS one-dimensional Kalman filter with stationary zero-drift lock (`0.0`), automatic moving duration timer, and tunnel signal recovery.
 - **Nighttime Windshield HUD**: Pure `#000000` OLED background with horizontal mirror flip (`scaleX(-1)`) in Optical White, Titanium, and Champagne tints.
@@ -20,7 +20,7 @@
 - [Airplane Speedometer Guide (EN)](https://velocitygps.dev/en/airplane-speedometer) | [中文](https://velocitygps.dev/airplane-speedometer): How to measure commercial flight speed and true WGS84 altitude offline in Airplane Mode.
 - [Bullet Train Speed Test Guide (EN)](https://velocitygps.dev/en/train-speed-test) | [中文](https://velocitygps.dev/train-speed-test): Live speed measurement tips for China Fuxing (350 km/h), Shinkansen (320 km/h), and Eurostar/TGV (300 km/h).
 - [Windshield Optical HUD Guide (EN)](https://velocitygps.dev/en/windshield-hud) | [中文](https://velocitygps.dev/windshield-hud): Glare-free nighttime OLED windshield projection setup and safety notes.
-- [Download Center (EN)](https://velocitygps.dev/en/download) | [中文](https://velocitygps.dev/download): Direct Android APK v1.0.0 download, dual QR codes, manifest permissions list, SHA-256 verification, and iPhone Home Screen setup.
+- [Download Center (EN)](https://velocitygps.dev/en/download) | [中文](https://velocitygps.dev/download): Direct Android APK v1.0.1 download, dual QR codes, manifest permissions list, SHA-256 verification, and iPhone Home Screen setup.
 - [Founding Beta](https://velocitygps.dev/beta): Google Play 14-day closed testing and iOS TestFlight registration.
 - [Support & FAQ](https://velocitygps.dev/support): Field troubleshooting, GPS permission guide, and developer contact.
 - [Privacy Policy](https://velocitygps.dev/privacy): On-device data commitment and analytics disclosure.

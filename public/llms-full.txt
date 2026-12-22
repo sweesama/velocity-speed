@@ -10,7 +10,7 @@ Contact: sweeyeah@gmail.com
 
 Velocity is an ultra-lightweight, zero-ad, monochrome-styled GPS speedometer, WGS84 geometric altimeter, and optical car windshield HUD designed for air travelers, high-speed rail passengers, drivers, and cyclists.
 
-Unlike ad-heavy speedometer apps (often 80–160 MB with accounts, popups, and subscriptions), Velocity runs locally in the browser as a 73 KB Progressive Web App (PWA) and ships as a signed 3.6 MB native Android APK (`Velocity-Android.apk`, v1.0.0) built with Capacitor.
+Unlike ad-heavy speedometer apps (often 80–160 MB with accounts, popups, and subscriptions), Velocity runs locally in the browser as a 73 KB Progressive Web App (PWA) and ships as a signed 7.5 MB native Android APK (`Velocity-Android.apk`, v1.0.1) built with Capacitor and native `@capacitor/geolocation`.
 
 ## 1. Airplane Mode Flight Speed & True Altitude
 
@@ -37,18 +37,18 @@ Unlike ad-heavy speedometer apps (often 80–160 MB with accounts, popups, and s
 | Airplane Mode Speed & Altitude | WGS84 Real (~10,600 m) | Often blank or inaccurate | Cabin pressure only (~2,100 m) |
 | Ads & Interstitial Popups | Zero Ads Forever | Frequent full-screen ads | None |
 | Location & Photo Privacy | 100% On-Device | Account & cloud sync | On-Device |
-| Installer Size | 3.6 MB APK / 73 KB Web | 80–160 MB | System built-in |
+| Installer Size | 7.5 MB APK / 73 KB Web | 80–160 MB | System built-in |
 | Stationary Anti-Drift | Kalman 0.0 Lock | Jumps 2–5 km/h | No speedometer |
 | Pricing Model | Core Free, No Subscription | Often $4.99/mo subscription | Free |
 
-## 5. Official Android APK Release Details (v1.0.0)
+## 5. Official Android APK Release Details (v1.0.1)
 
 - **File Name**: `Velocity-Android.apk`
 - **Download URL**: https://velocitygps.dev/downloads/Velocity-Android.apk
-- **Size**: 3,782,372 bytes (3.61 MB)
+- **Size**: 7,872,764 bytes (7.51 MB)
 - **Minimum OS**: Android 8.0+
-- **Release Date**: 2026-12-18
-- **SHA-256**: `96c129e228bd0ca7b7a2a280104c0707ff9905ed6dd5cce457e595e4c70433d0`
+- **Release Date**: 2026-12-22
+- **SHA-256**: `1bdb1fb6ea07356fd54493d9335f9d88a4ddd9a8cf711a340706141b42e5e8fd`
 - **Declared Permissions**:
   - `android.permission.ACCESS_FINE_LOCATION` (precision GPS speed and WGS84 altitude)
   - `android.permission.ACCESS_COARSE_LOCATION` (assisted satellite lock)
