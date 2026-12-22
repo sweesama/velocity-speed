@@ -88,8 +88,10 @@
             <!-- Android / HarmonyOS 手机: 首推官方签名 APK 安装包 -->
             <template v-if="devicePlatform === 'android'">
               <a
-                href="/downloads/Velocity-Android.apk"
-                download="Velocity-Android.apk"
+                :href="apkHref"
+                :download="apkDownloadAttr"
+                :target="apkTargetAttr"
+                :rel="apkRelAttr"
                 @click="handleApkDownloadClick"
                 class="cta-shimmer px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_40px_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.08)] inline-flex items-center justify-center space-x-2 whitespace-nowrap"
               >
@@ -126,8 +128,10 @@
                 <span>{{ isEn ? 'Add to iPhone Home' : '3 秒装进 iPhone 桌面' }}</span>
               </button>
               <a
-                href="/downloads/Velocity-Android.apk"
-                download="Velocity-Android.apk"
+                :href="apkHref"
+                :download="apkDownloadAttr"
+                :target="apkTargetAttr"
+                :rel="apkRelAttr"
                 @click="handleApkDownloadClick"
                 class="px-4 py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.12] text-zinc-300 hover:text-white font-medium text-xs btn-spring inline-flex items-center justify-center space-x-1.5 whitespace-nowrap"
               >
@@ -148,8 +152,10 @@
                 <ArrowRight class="w-4 h-4 stroke-[2.2]" />
               </button>
               <a
-                href="/downloads/Velocity-Android.apk"
-                download="Velocity-Android.apk"
+                :href="apkHref"
+                :download="apkDownloadAttr"
+                :target="apkTargetAttr"
+                :rel="apkRelAttr"
                 @click="handleApkDownloadClick"
                 class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
               >
@@ -165,6 +171,13 @@
                 <span>{{ isEn ? 'Scan QR / iPhone' : '扫码 / iPhone 安装' }}</span>
               </button>
             </template>
+          </div>
+
+          <div
+            v-if="!isEn && devicePlatform === 'android'"
+            class="mt-2.5 text-[11px] text-[#e2c799]/90 font-mono tracking-tight"
+          >
+            国内高速通道 · 提取码 {{ APK_LANZOU_PWD }}，点击自动复制
           </div>
 
           <!-- 精密雕刻规格参数带 -->
@@ -1089,8 +1102,10 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
             <!-- Android APK Official Download -->
             <a
-              href="/downloads/Velocity-Android.apk"
-              download="Velocity-Android.apk"
+              :href="apkHref"
+              :download="apkDownloadAttr"
+              :target="apkTargetAttr"
+              :rel="apkRelAttr"
               @click="handleApkDownloadClick"
               class="cta-shimmer p-[18px] rounded-2xl bg-white text-black text-left hover:bg-zinc-100 btn-spring block shadow-[0_14px_34px_rgba(255,255,255,0.15)]"
             >
@@ -1099,7 +1114,7 @@
                 <span>{{ isEn ? 'Download Android APK' : '下载 Android 安装包' }}</span>
                 <Download class="w-4 h-4" />
               </div>
-              <div class="text-[11px] opacity-70 mt-1">{{ isEn ? 'v1.0.1 Native GNSS · Direct Install' : 'v1.0.1 原生定位版 · 直装免商店' }}</div>
+              <div class="text-[11px] opacity-70 mt-1">{{ isEn ? 'v1.0.1 Native GNSS · Direct Install' : `v1.0.1 国内高速通道 · 提取码 ${APK_LANZOU_PWD}` }}</div>
             </a>
 
             <!-- Instant Web App -->
@@ -1198,7 +1213,7 @@
 
             <div class="w-36 h-36 rounded-2xl bg-white p-2.5 shadow-[0_14px_40px_rgba(255,255,255,0.16)]">
               <img
-                :src="activeQrMode === 'apk' ? '/qr-apk.png' : '/qr-app.png'"
+                :src="activeQrMode === 'apk' ? apkQrSrc : '/qr-app.png'"
                 :alt="activeQrMode === 'apk' ? 'QR Code for Android APK' : 'QR Code for Velocity Web App'"
                 class="w-full h-full object-contain select-auto"
                 style="-webkit-touch-callout: default;"
@@ -1215,7 +1230,7 @@
           <div class="font-mono text-[10px] text-zinc-500 mt-1 whitespace-nowrap">
             {{
               activeQrMode === 'apk'
-                ? 'Velocity-Android.apk · v1.0.1'
+                ? (isEn ? 'Velocity-Android.apk · v1.0.1' : `Velocity-Android.apk · 提取码 ${APK_LANZOU_PWD}`)
                 : 'velocitygps.dev/?app=1'
             }}
           </div>
@@ -1405,7 +1420,7 @@
           <div class="p-4 rounded-2xl bg-black/60 border border-white/[0.1] flex items-center space-x-4 mb-4">
             <div class="w-24 h-24 rounded-xl bg-white p-1.5 shrink-0 shadow-lg">
               <img
-                :src="modalQrMode === 'apk' ? '/qr-apk.png' : '/qr-app.png'"
+                :src="modalQrMode === 'apk' ? apkQrSrc : '/qr-app.png'"
                 :alt="modalQrMode === 'apk' ? 'Velocity Android APK QR Code' : 'Velocity Web App QR Code'"
                 class="w-full h-full object-contain select-auto"
                 style="-webkit-touch-callout: default;"
@@ -1462,8 +1477,10 @@
 
           <div class="space-y-2.5">
             <a
-              href="/downloads/Velocity-Android.apk"
-              download="Velocity-Android.apk"
+              :href="apkHref"
+              :download="apkDownloadAttr"
+              :target="apkTargetAttr"
+              :rel="apkRelAttr"
               @click="handleApkDownloadClick"
               class="cta-shimmer w-full py-3.5 px-4 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-100 btn-spring flex items-center justify-center space-x-2 shadow-[0_10px_28px_rgba(255,255,255,0.16)]"
             >
@@ -1488,7 +1505,11 @@
             </button>
 
             <div class="text-center text-[10.5px] text-zinc-400">
-              v1.0.1 · 7.5 MB · {{ isEn ? 'Zero Ads · Location Permission Only' : '零广告 · 仅需定位权限' }}
+              {{
+                isEn
+                  ? 'v1.0.1 · 7.5 MB · Zero Ads · Location Permission Only'
+                  : `v1.0.1 · 7.5 MB · 国内蓝奏高速通道 · 提取码 ${APK_LANZOU_PWD}（点击已自动复制）`
+              }}
             </div>
             <div class="text-center text-[10.5px] text-zinc-500">
               {{ isEn ? 'Android 8.0+ · Signed official release package' : '微信内如无法下载，请点右上角「在浏览器中打开」即可直装' }}
@@ -1573,8 +1594,10 @@
               </span>
             </button>
             <a
-              href="/downloads/Velocity-Android.apk"
-              download="Velocity-Android.apk"
+              :href="apkHref"
+              :download="apkDownloadAttr"
+              :target="apkTargetAttr"
+              :rel="apkRelAttr"
               class="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-300 text-xs font-medium text-center block transition"
             >
               {{ isEn ? 'Try direct download anyway' : '仍要尝试直接下载' }}
@@ -1621,8 +1644,10 @@
               {{ isEn ? 'Web' : '网页版' }}
             </button>
             <a
-              href="/downloads/Velocity-Android.apk"
-              download="Velocity-Android.apk"
+              :href="apkHref"
+              :download="apkDownloadAttr"
+              :target="apkTargetAttr"
+              :rel="apkRelAttr"
               @click="handleApkDownloadClick"
               class="px-3.5 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold whitespace-nowrap btn-spring"
             >
@@ -1631,8 +1656,10 @@
           </template>
           <template v-else>
             <a
-              href="/downloads/Velocity-Android.apk"
-              download="Velocity-Android.apk"
+              :href="apkHref"
+              :download="apkDownloadAttr"
+              :target="apkTargetAttr"
+              :rel="apkRelAttr"
               @click="handleApkDownloadClick"
               class="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-zinc-200 text-[11px] font-medium whitespace-nowrap btn-spring"
             >
@@ -1657,6 +1684,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { AppSettings } from '../types'
 import { getSpeedViralInsight } from '../services/i18n'
 import { playTactileTick } from '../services/audioCallouts'
+import { APK_LANZOU_PWD, getApkDownloadUrl, getApkCopyText } from '../config/downloads'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -1708,7 +1736,12 @@ const selectedTierIndex = ref(3)
 const playgroundVariant = ref(0)
 const activeCardMaterial = ref<'obsidian' | 'titanium' | 'sand' | 'photo'>('photo')
 
-const APK_FULL_URL = 'https://velocitygps.dev/downloads/Velocity-Android.apk'
+const apkHref = computed(() => getApkDownloadUrl(props.settings.language))
+const apkCopyText = computed(() => getApkCopyText(props.settings.language))
+const apkDownloadAttr = computed(() => (isEn.value ? 'Velocity-Android.apk' : undefined))
+const apkTargetAttr = computed(() => (isEn.value ? undefined : '_blank'))
+const apkRelAttr = computed(() => (isEn.value ? undefined : 'noopener noreferrer'))
+const apkQrSrc = computed(() => (isEn.value ? '/qr-apk.png' : '/qr-apk-zh.png'))
 const isInAppBrowser = ref(false)
 const showInAppBrowserTip = ref(false)
 const copiedApkUrl = ref(false)
@@ -1721,6 +1754,13 @@ let lastSliderTickBucket = -1
 let copyResetTimer: number | null = null
 
 function handleApkDownloadClick(e: Event) {
+  if (!isEn.value) {
+    try {
+      navigator.clipboard?.writeText(APK_LANZOU_PWD).catch(() => {})
+    } catch {
+      // ignore
+    }
+  }
   if (isInAppBrowser.value) {
     e.preventDefault()
     showInAppBrowserTip.value = true
@@ -1728,10 +1768,11 @@ function handleApkDownloadClick(e: Event) {
 }
 
 async function copyApkLink() {
+  const targetText = apkCopyText.value
   let ok = false
   try {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(APK_FULL_URL)
+      await navigator.clipboard.writeText(targetText)
       ok = true
     }
   } catch {
@@ -1740,7 +1781,7 @@ async function copyApkLink() {
   if (!ok) {
     try {
       const ta = document.createElement('textarea')
-      ta.value = APK_FULL_URL
+      ta.value = targetText
       ta.style.position = 'fixed'
       ta.style.opacity = '0'
       document.body.appendChild(ta)

@@ -497,15 +497,17 @@
                 {{
                   settings.language === 'en'
                     ? 'v1.0.1 · 7.5 MB · Zero Ads'
-                    : 'v1.0.1 · 7.5 MB · 零广告零后台'
+                    : 'v1.0.1 · 7.5 MB · 提取码 ewmu'
                 }}
               </div>
             </div>
           </div>
 
           <a
-            href="/downloads/Velocity-Android.apk"
-            download="Velocity-Android.apk"
+            :href="apkHref"
+            :download="settings.language === 'en' ? 'Velocity-Android.apk' : undefined"
+            :target="settings.language === 'en' ? undefined : '_blank'"
+            :rel="settings.language === 'en' ? undefined : 'noopener noreferrer'"
             @click="handleApkDownloadClick"
             class="px-3.5 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold hover:bg-zinc-100 btn-spring shrink-0 whitespace-nowrap"
           >
@@ -689,6 +691,7 @@ import { compassDirectionFromHeading, formatAltitudeValue } from '../services/un
 import { useI18n } from '../services/i18n'
 import { telemetryService } from '../services/telemetryManager'
 import { playTactileTick } from '../services/audioCallouts'
+import { APK_LANZOU_PWD, getApkDownloadUrl, getApkCopyText } from '../config/downloads'
 import {
   Radio,
   Plane,
@@ -736,7 +739,7 @@ const confirmingReset = ref(false)
 let resetTimer: number | null = null
 let copyApkTimer: number | null = null
 let deferredInstallPrompt: any = null
-const APK_FULL_URL = 'https://velocitygps.dev/downloads/Velocity-Android.apk'
+const apkHref = computed(() => getApkDownloadUrl(props.settings.language))
 
 function handleBeforeInstallPrompt(e: Event) {
   e.preventDefault()
@@ -744,18 +747,30 @@ function handleBeforeInstallPrompt(e: Event) {
 }
 
 function handleApkDownloadClick(e: Event) {
+  if (props.settings.language === 'zh') {
+    try {
+      navigator.clipboard?.writeText(APK_LANZOU_PWD).catch(() => {})
+    } catch {
+      // ignore
+    }
+  }
   if (isInAppBrowser.value) {
     e.preventDefault()
     showInAppApkTip.value = true
+    return
+  }
+  if (props.settings.language === 'zh') {
+    emit('notify', `正在打开国内高速下载，提取码 ${APK_LANZOU_PWD} 已复制`)
   }
 }
 
 async function copyApkLink() {
   playTactileTick(props.settings.hapticFeedback)
+  const textToCopy = getApkCopyText(props.settings.language)
   let ok = false
   try {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(APK_FULL_URL)
+      await navigator.clipboard.writeText(textToCopy)
       ok = true
     }
   } catch {
@@ -764,7 +779,7 @@ async function copyApkLink() {
   if (!ok) {
     try {
       const ta = document.createElement('textarea')
-      ta.value = APK_FULL_URL
+      ta.value = textToCopy
       ta.style.position = 'fixed'
       ta.style.opacity = '0'
       document.body.appendChild(ta)
@@ -782,7 +797,7 @@ async function copyApkLink() {
       'notify',
       props.settings.language === 'en'
         ? 'APK download link copied'
-        : '已复制 APK 下载直链，请到浏览器粘贴打开'
+        : `已复制高速下载链接与提取码（${APK_LANZOU_PWD}）`
     )
     if (copyApkTimer) window.clearTimeout(copyApkTimer)
     copyApkTimer = window.setTimeout(() => {

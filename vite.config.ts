@@ -8,7 +8,7 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['flight-icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'qr-app.png', 'qr-apk.png', 'og-cover.png'],
+      includeAssets: ['flight-icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'qr-app.png', 'qr-apk.png', 'qr-apk-zh.png', 'og-cover.png'],
       manifest: {
         name: 'Velocity — 实时速度与海拔仪',
         short_name: 'Velocity',
