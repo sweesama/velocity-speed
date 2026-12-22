@@ -215,11 +215,19 @@
         <p data-lang="en">
           Android users can download and install the official signed <strong>Velocity-Android.apk</strong> directly with zero app store needed—it launches straight into the live speedometer. On iPhone, add velocitygps.dev to your Home Screen via Safari in 3 seconds for offline full-screen use, or join iOS TestFlight via /beta.
         </p>
+        <div id="inapp-banner" style="display: none; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(226, 199, 153, 0.1); border: 1px solid rgba(226, 199, 153, 0.4); font-size: 12.5px; color: #f3dfba; line-height: 1.6;">
+          <span data-lang="zh">检测到微信 / QQ / 抖音 / 小红书内置浏览器会拦截 APK 下载，请点击右上角 <strong>「···」→「在浏览器中打开」</strong>，或点下方「复制 APK 下载直链」。</span>
+          <span data-lang="en">In-app browser detected (WeChat/QQ/TikTok/XHS). Tap <strong>"···" → "Open in Browser"</strong> in the top right, or copy the direct APK link below.</span>
+        </div>
         <div class="cta-row">
-          <a href="/downloads/Velocity-Android.apk" download="Velocity-Android.apk" class="btn-primary">
+          <a id="apk-download-btn" href="/downloads/Velocity-Android.apk" download="Velocity-Android.apk" class="btn-primary">
             <span data-lang="zh">↓ 下载 Velocity-Android.apk (3.6 MB)</span>
             <span data-lang="en">↓ Download Velocity-Android.apk (3.6 MB)</span>
           </a>
+          <button id="copy-apk-btn" type="button" class="btn-secondary" style="cursor: pointer;" onclick="copyApkUrl()">
+            <span id="copy-apk-zh" data-lang="zh">复制 APK 下载直链</span>
+            <span id="copy-apk-en" data-lang="en">Copy APK Direct Link</span>
+          </button>
           <a href="/?app=1" class="btn-secondary">
             <span data-lang="zh">免下载打开网页版 →</span>
             <span data-lang="en">Launch Web Version →</span>
@@ -229,15 +237,19 @@
 
       <section class="qr-grid">
         <div class="qr-card">
-          <div class="qr-frame"><img src="/qr-apk.svg" alt="QR Code to download Velocity Android APK" /></div>
+          <div class="qr-frame"><img src="/qr-apk.png" alt="QR Code to download Velocity Android APK" style="-webkit-touch-callout: default;" /></div>
           <div class="qr-title" data-lang="zh">安卓 APK 直装二维码</div>
           <div class="qr-title" data-lang="en">Android APK Direct QR</div>
+          <div class="qr-sub" data-lang="zh">长按二维码识别 / 手机相机扫码</div>
+          <div class="qr-sub" data-lang="en">Long-press QR or scan with phone camera</div>
           <div class="qr-sub">Velocity-Android.apk · v1.0.0</div>
         </div>
         <div class="qr-card">
-          <div class="qr-frame"><img src="/qr-app.svg" alt="QR Code to open Velocity Web App" /></div>
+          <div class="qr-frame"><img src="/qr-app.png" alt="QR Code to open Velocity Web App" style="-webkit-touch-callout: default;" /></div>
           <div class="qr-title" data-lang="zh">网页版 / iPhone 扫码直达</div>
           <div class="qr-title" data-lang="en">Web App & iPhone QR</div>
+          <div class="qr-sub" data-lang="zh">长按二维码识别 / 手机相机扫码</div>
+          <div class="qr-sub" data-lang="en">Long-press QR or scan with phone camera</div>
           <div class="qr-sub">velocitygps.dev/?app=1</div>
         </div>
       </section>
@@ -333,6 +345,38 @@
         }
         applyLang('zh', true);
       }
+      var isInApp = /MicroMessenger|QQ\/|Weibo|aweme|BytedanceWebview|xhs|DingTalk/i.test(navigator.userAgent || '');
+      var APK_URL = 'https://velocitygps.dev/downloads/Velocity-Android.apk';
+      function copyApkUrl() {
+        function done() {
+          var zh = document.getElementById('copy-apk-zh');
+          var en = document.getElementById('copy-apk-en');
+          if (zh) zh.textContent = '✓ 已复制直链';
+          if (en) en.textContent = '✓ Link Copied';
+          setTimeout(function() {
+            if (zh) zh.textContent = '复制 APK 下载直链';
+            if (en) en.textContent = 'Copy APK Direct Link';
+          }, 2500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(APK_URL).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = APK_URL;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (e) {}
+        }
+      }
       (function init() {
         var params = new URLSearchParams(window.location.search);
         var q = params.get('lang');
@@ -341,6 +385,18 @@
         var navLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
         var def = navLang.toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
         applyLang(q === 'en' || q === 'zh' ? q : (saved === 'en' || saved === 'zh' ? saved : def), false);
+        var banner = document.getElementById('inapp-banner');
+        var btn = document.getElementById('apk-download-btn');
+        if (isInApp && banner) {
+          banner.style.display = 'block';
+          if (btn) {
+            btn.addEventListener('click', function(e) {
+              e.preventDefault();
+              banner.style.boxShadow = '0 0 0 2px rgba(226,199,153,0.6)';
+              banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+          }
+        }
       })();
     </script>
   </body>

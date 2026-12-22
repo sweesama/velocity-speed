@@ -83,13 +83,14 @@
             }}
           </p>
 
-          <!-- 主行动按钮组 (按访问设备自动优先展示对应平台主入口) -->
-          <div class="mt-8 flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
-            <!-- Android 手机: 首推官方签名 APK 安装包 -->
+          <!-- 主行动按钮组 (按访问设备自动优先展示对应平台主入口，始终保留一键直下 APK 按钮) -->
+          <div class="mt-8 flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <!-- Android / HarmonyOS 手机: 首推官方签名 APK 安装包 -->
             <template v-if="devicePlatform === 'android'">
               <a
                 href="/downloads/Velocity-Android.apk"
                 download="Velocity-Android.apk"
+                @click="handleApkDownloadClick"
                 class="cta-shimmer px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 btn-spring cursor-pointer shadow-[0_14px_40px_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.08)] inline-flex items-center justify-center space-x-2 whitespace-nowrap"
               >
                 <Download class="w-4 h-4 stroke-[2.1]" />
@@ -105,7 +106,7 @@
               </button>
             </template>
 
-            <!-- iPhone / iOS: 主推网页直达 + 次推 3 秒添加到主屏幕 -->
+            <!-- iPhone / iOS: 主推网页直达 + 3 秒添加到主屏幕 + 一键 APK 直链 -->
             <template v-else-if="devicePlatform === 'ios'">
               <button
                 type="button"
@@ -119,14 +120,23 @@
               <button
                 type="button"
                 @click="showDownloadModal = true"
-                class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
+                class="px-5 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
               >
                 <Smartphone class="w-4 h-4 stroke-[1.8]" />
                 <span>{{ isEn ? 'Add to iPhone Home' : '3 秒装进 iPhone 桌面' }}</span>
               </button>
+              <a
+                href="/downloads/Velocity-Android.apk"
+                download="Velocity-Android.apk"
+                @click="handleApkDownloadClick"
+                class="px-4 py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.12] text-zinc-300 hover:text-white font-medium text-xs btn-spring inline-flex items-center justify-center space-x-1.5 whitespace-nowrap"
+              >
+                <Download class="w-3.5 h-3.5 stroke-[1.9]" />
+                <span>{{ isEn ? 'Download Android APK · 3.6 MB' : '下载 Android APK · 3.6 MB' }}</span>
+              </a>
             </template>
 
-            <!-- 桌面端: 网页直达 + 下载 APK / 扫码弹窗 -->
+            <!-- 桌面端: 网页直达 + 一键下载 APK + 扫码弹窗 -->
             <template v-else>
               <button
                 type="button"
@@ -137,13 +147,22 @@
                 <span>{{ isEn ? 'Open Web Speedometer' : '立即使用网页版测速' }}</span>
                 <ArrowRight class="w-4 h-4 stroke-[2.2]" />
               </button>
-              <button
-                type="button"
-                @click="showDownloadModal = true"
+              <a
+                href="/downloads/Velocity-Android.apk"
+                download="Velocity-Android.apk"
+                @click="handleApkDownloadClick"
                 class="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-white font-medium text-sm btn-spring cursor-pointer inline-flex items-center justify-center space-x-2 whitespace-nowrap"
               >
                 <Download class="w-4 h-4 stroke-[1.8]" />
-                <span>{{ isEn ? 'Download APK / Scan QR' : '下载 Android 安装包 / 扫码' }}</span>
+                <span>{{ isEn ? 'Download Android APK · 3.6 MB' : '下载 Android APK · 3.6 MB' }}</span>
+              </a>
+              <button
+                type="button"
+                @click="showDownloadModal = true"
+                class="px-4 py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.12] text-zinc-300 hover:text-white font-medium text-xs btn-spring cursor-pointer inline-flex items-center justify-center space-x-1.5 whitespace-nowrap"
+              >
+                <Smartphone class="w-3.5 h-3.5 stroke-[1.8]" />
+                <span>{{ isEn ? 'Scan QR / iPhone' : '扫码 / iPhone 安装' }}</span>
               </button>
             </template>
           </div>
@@ -1072,6 +1091,7 @@
             <a
               href="/downloads/Velocity-Android.apk"
               download="Velocity-Android.apk"
+              @click="handleApkDownloadClick"
               class="cta-shimmer p-[18px] rounded-2xl bg-white text-black text-left hover:bg-zinc-100 btn-spring block shadow-[0_14px_34px_rgba(255,255,255,0.15)]"
             >
               <div class="font-mono text-[10px] uppercase tracking-wider opacity-60">01 · ANDROID APP</div>
@@ -1178,17 +1198,18 @@
 
             <div class="w-36 h-36 rounded-2xl bg-white p-2.5 shadow-[0_14px_40px_rgba(255,255,255,0.16)]">
               <img
-                :src="activeQrMode === 'apk' ? '/qr-apk.svg' : '/qr-app.svg'"
+                :src="activeQrMode === 'apk' ? '/qr-apk.png' : '/qr-app.png'"
                 :alt="activeQrMode === 'apk' ? 'QR Code for Android APK' : 'QR Code for Velocity Web App'"
-                class="w-full h-full object-contain"
+                class="w-full h-full object-contain select-auto"
+                style="-webkit-touch-callout: default;"
               />
             </div>
           </div>
-          <div class="text-xs font-medium text-white mt-3.5">
+          <div class="text-xs font-medium text-white mt-3.5 leading-relaxed">
             {{
               activeQrMode === 'apk'
-                ? (isEn ? 'Scan to download Android APK' : '手机扫码，直接下载安卓安装包')
-                : (isEn ? 'Scan to open Web Speedometer' : '手机相机扫码，直接开始测速')
+                ? (isEn ? 'Long-press QR or scan with camera to get APK' : '长按二维码识别 / 手机相机扫码，直接下载安卓安装包')
+                : (isEn ? 'Long-press QR or scan with camera to open app' : '长按二维码识别 / 相机扫码打开测速仪')
             }}
           </div>
           <div class="font-mono text-[10px] text-zinc-500 mt-1 whitespace-nowrap">
@@ -1198,6 +1219,21 @@
                 : 'velocitygps.dev/?app=1'
             }}
           </div>
+          <button
+            type="button"
+            @click="copyApkLink"
+            class="mt-3 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-[10.5px] font-medium text-zinc-300 hover:text-white btn-spring cursor-pointer inline-flex items-center space-x-1.5 whitespace-nowrap"
+          >
+            <Check v-if="copiedApkUrl" class="w-3 h-3 text-[#e2c799]" />
+            <Copy v-else class="w-3 h-3" />
+            <span>
+              {{
+                copiedApkUrl
+                  ? (isEn ? 'APK Link Copied' : '已复制直链')
+                  : (isEn ? 'Copy APK Link' : '复制 APK 下载直链')
+              }}
+            </span>
+          </button>
         </div>
       </div>
     </section>
@@ -1365,17 +1401,48 @@
             </button>
           </div>
 
-          <!-- 扫码区 -->
+          <!-- 扫码区 (PNG 高清码，支持手机长按识别与切换 APK/网页码) -->
           <div class="p-4 rounded-2xl bg-black/60 border border-white/[0.1] flex items-center space-x-4 mb-4">
-            <div class="w-20 h-20 rounded-xl bg-white p-1.5 shrink-0 shadow-lg">
-              <img src="/qr-app.svg" alt="Velocity QR Code" class="w-full h-full object-contain" />
+            <div class="w-24 h-24 rounded-xl bg-white p-1.5 shrink-0 shadow-lg">
+              <img
+                :src="modalQrMode === 'apk' ? '/qr-apk.png' : '/qr-app.png'"
+                :alt="modalQrMode === 'apk' ? 'Velocity Android APK QR Code' : 'Velocity Web App QR Code'"
+                class="w-full h-full object-contain select-auto"
+                style="-webkit-touch-callout: default;"
+              />
             </div>
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-white">
-                {{ isEn ? 'Mobile Camera Scan' : '手机直接扫码打开测速仪' }}
+            <div class="min-w-0 flex-1">
+              <div class="inline-flex items-center p-0.5 rounded-full bg-white/[0.06] border border-white/[0.1] mb-2">
+                <button
+                  type="button"
+                  @click="modalQrMode = 'apk'"
+                  class="px-2.5 py-0.5 rounded-full text-[10px] font-medium transition cursor-pointer whitespace-nowrap"
+                  :class="modalQrMode === 'apk' ? 'bg-white text-black font-semibold' : 'text-zinc-400 hover:text-white'"
+                >
+                  {{ isEn ? 'APK QR' : 'APK 码' }}
+                </button>
+                <button
+                  type="button"
+                  @click="modalQrMode = 'web'"
+                  class="px-2.5 py-0.5 rounded-full text-[10px] font-medium transition cursor-pointer whitespace-nowrap"
+                  :class="modalQrMode === 'web' ? 'bg-white text-black font-semibold' : 'text-zinc-400 hover:text-white'"
+                >
+                  {{ isEn ? 'Web QR' : '网页码' }}
+                </button>
               </div>
-              <p class="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                {{ isEn ? 'Open velocitygps.dev/?app=1 on your phone, then add to Home Screen for offline Airplane Mode use.' : '用手机自带相机或微信扫一扫打开，再点「添加到主屏幕」即可永久断网离线使用。' }}
+              <div class="text-xs font-semibold text-white">
+                {{
+                  modalQrMode === 'apk'
+                    ? (isEn ? 'Long-press or Scan for APK' : '长按识别二维码 / 相机扫码')
+                    : (isEn ? 'Long-press or Scan for Web App' : '长按识别二维码 / 打开测速仪')
+                }}
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                {{
+                  modalQrMode === 'apk'
+                    ? (isEn ? 'Direct official signed Android APK download.' : '扫码或长按即可直接下载安卓正式安装包。')
+                    : (isEn ? 'Open velocitygps.dev/?app=1 and add to Home Screen.' : '扫码打开网页版，添加到主屏幕即可离线使用。')
+                }}
               </p>
             </div>
           </div>
@@ -1397,11 +1464,28 @@
             <a
               href="/downloads/Velocity-Android.apk"
               download="Velocity-Android.apk"
+              @click="handleApkDownloadClick"
               class="cta-shimmer w-full py-3.5 px-4 rounded-xl bg-white text-black font-semibold text-xs hover:bg-zinc-100 btn-spring flex items-center justify-center space-x-2 shadow-[0_10px_28px_rgba(255,255,255,0.16)]"
             >
               <Download class="w-4 h-4 stroke-[2.1]" />
-              <span>{{ isEn ? 'Download Android APK (v1.0.0)' : '下载 Android 正式安装包 (.apk)' }}</span>
+              <span>{{ isEn ? 'Download Android APK (v1.0.0 · 3.6 MB)' : '下载 Android 正式安装包 (.apk · 3.6 MB)' }}</span>
             </a>
+
+            <button
+              type="button"
+              @click="copyApkLink"
+              class="w-full py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-zinc-300 hover:text-white text-[11px] font-medium btn-spring cursor-pointer flex items-center justify-center space-x-1.5"
+            >
+              <Check v-if="copiedApkUrl" class="w-3.5 h-3.5 text-[#e2c799]" />
+              <Copy v-else class="w-3.5 h-3.5" />
+              <span>
+                {{
+                  copiedApkUrl
+                    ? (isEn ? 'Direct APK Link Copied' : '已复制 APK 下载直链')
+                    : (isEn ? 'Copy Direct APK Download Link' : '复制 APK 下载直链')
+                }}
+              </span>
+            </button>
 
             <div class="text-center text-[10.5px] text-zinc-400">
               v1.0.0 · 3.6 MB · {{ isEn ? 'Zero Ads · Location Permission Only' : '零广告 · 仅需定位权限' }}
@@ -1428,7 +1512,7 @@
             </button>
 
             <a
-              href="/beta.html"
+              href="/beta"
               class="w-full py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-zinc-300 text-xs font-medium text-center block transition"
             >
               {{ isEn ? 'Join iOS TestFlight / Google Play Beta' : '预约 iOS TestFlight & Google Play 商店内测版' }}
@@ -1438,16 +1522,85 @@
       </div>
     </Transition>
 
-    <!-- 移动端底部悬浮轻转化栏 (下滑后显示，打开弹窗时自动隐藏) -->
+    <!-- 微信 / App 内置浏览器下载拦截引导浮层 -->
     <Transition name="modal">
       <div
-        v-if="showStickyMobileBar && !showDownloadModal"
-        class="fixed bottom-4 inset-x-4 z-30 md:hidden px-4 py-2.5 rounded-full bg-[#0f0f14]/90 backdrop-blur-2xl border border-white/[0.16] shadow-[0_18px_46px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-3"
+        v-if="showInAppBrowserTip"
+        class="fixed inset-0 z-[60] bg-black/88 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-white"
+        @click.self="showInAppBrowserTip = false"
       >
-        <div class="flex items-center space-x-2.5 min-w-0">
+        <!-- 右上角箭头指示 -->
+        <div class="fixed top-4 right-5 flex flex-col items-end pointer-events-none">
+          <div class="flex items-center space-x-1.5 text-[#e2c799] font-mono text-xs mb-1">
+            <span>{{ isEn ? 'Tap "···" here' : '点右上角「···」' }}</span>
+            <ArrowUpRight class="w-5 h-5 stroke-[2.2]" />
+          </div>
+          <div class="text-[11px] text-zinc-300 bg-[#15151a] border border-white/[0.16] rounded-full px-3 py-1">
+            {{ isEn ? 'Choose "Open in Browser"' : '选择「在浏览器中打开」' }}
+          </div>
+        </div>
+
+        <div class="w-full max-w-sm rounded-[28px] bg-[#121216] border border-[#e2c799]/35 shadow-[0_30px_90px_rgba(0,0,0,0.95)] p-6 text-center space-y-4">
+          <div class="w-11 h-11 rounded-2xl bg-[#e2c799]/15 border border-[#e2c799]/30 mx-auto flex items-center justify-center">
+            <Download class="w-5 h-5 text-[#e2c799]" />
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-white">
+              {{ isEn ? 'Open in System Browser to Download' : '请在系统浏览器中下载安装包' }}
+            </h3>
+            <p class="text-[12.5px] text-zinc-400 mt-2 leading-relaxed">
+              {{
+                isEn
+                  ? 'In-app browsers (WeChat, QQ, Douyin, Xiaohongshu) block direct .apk downloads. Tap "···" in the top right and select "Open in Browser", or copy the link below.'
+                  : '微信 / QQ / 抖音 / 小红书内置浏览器会拦截 .apk 安装包下载。请点击右上角「···」→「在浏览器中打开」，或一键复制直链到浏览器下载。'
+              }}
+            </p>
+          </div>
+          <div class="space-y-2.5 pt-1">
+            <button
+              type="button"
+              @click="copyApkLink"
+              class="w-full py-3 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-100 btn-spring cursor-pointer flex items-center justify-center space-x-2"
+            >
+              <Check v-if="copiedApkUrl" class="w-4 h-4" />
+              <Copy v-else class="w-4 h-4" />
+              <span>
+                {{
+                  copiedApkUrl
+                    ? (isEn ? 'Copied! Paste in Browser' : '已复制，去系统浏览器粘贴下载')
+                    : (isEn ? 'Copy APK Download Link' : '复制 APK 下载链接')
+                }}
+              </span>
+            </button>
+            <a
+              href="/downloads/Velocity-Android.apk"
+              download="Velocity-Android.apk"
+              class="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-300 text-xs font-medium text-center block transition"
+            >
+              {{ isEn ? 'Try direct download anyway' : '仍要尝试直接下载' }}
+            </a>
+            <button
+              type="button"
+              @click="showInAppBrowserTip = false"
+              class="w-full py-2 text-[11.5px] text-zinc-500 hover:text-zinc-300 cursor-pointer"
+            >
+              {{ isEn ? 'Close' : '关闭' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- 移动端底部悬浮轻转化栏 (下滑后显示，打开弹窗时自动隐藏，始终保留一键下载 APK 入口) -->
+    <Transition name="modal">
+      <div
+        v-if="showStickyMobileBar && !showDownloadModal && !showInAppBrowserTip"
+        class="fixed bottom-4 inset-x-4 z-30 md:hidden px-3.5 py-2.5 rounded-full bg-[#0f0f14]/90 backdrop-blur-2xl border border-white/[0.16] shadow-[0_18px_46px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-2.5"
+      >
+        <div class="flex items-center space-x-2 min-w-0">
           <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#fff] shrink-0"></span>
           <div class="min-w-0 leading-tight">
-            <div class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-white">VELOCITY</div>
+            <div class="font-mono text-[10.5px] font-semibold tracking-[0.18em] text-white">VELOCITY</div>
             <div class="text-[10px] text-zinc-400 truncate">
               {{
                 devicePlatform === 'android'
@@ -1458,22 +1611,42 @@
           </div>
         </div>
 
-        <a
-          v-if="devicePlatform === 'android'"
-          href="/downloads/Velocity-Android.apk"
-          download="Velocity-Android.apk"
-          class="px-4 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold whitespace-nowrap shrink-0 btn-spring"
-        >
-          {{ isEn ? 'Get APK' : '下载 APK' }}
-        </a>
-        <button
-          v-else
-          type="button"
-          @click="$emit('launchApp')"
-          class="px-4 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold whitespace-nowrap shrink-0 btn-spring cursor-pointer"
-        >
-          {{ isEn ? 'Open App' : '立即测速' }}
-        </button>
+        <div class="flex items-center space-x-1.5 shrink-0">
+          <template v-if="devicePlatform === 'android'">
+            <button
+              type="button"
+              @click="$emit('launchApp')"
+              class="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-zinc-200 text-[11px] font-medium whitespace-nowrap btn-spring cursor-pointer"
+            >
+              {{ isEn ? 'Web' : '网页版' }}
+            </button>
+            <a
+              href="/downloads/Velocity-Android.apk"
+              download="Velocity-Android.apk"
+              @click="handleApkDownloadClick"
+              class="px-3.5 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold whitespace-nowrap btn-spring"
+            >
+              {{ isEn ? 'Get APK' : '下载 APK' }}
+            </a>
+          </template>
+          <template v-else>
+            <a
+              href="/downloads/Velocity-Android.apk"
+              download="Velocity-Android.apk"
+              @click="handleApkDownloadClick"
+              class="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-zinc-200 text-[11px] font-medium whitespace-nowrap btn-spring"
+            >
+              {{ isEn ? 'Get APK' : '下载 APK' }}
+            </a>
+            <button
+              type="button"
+              @click="$emit('launchApp')"
+              class="px-3.5 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold whitespace-nowrap btn-spring cursor-pointer"
+            >
+              {{ isEn ? 'Open App' : '立即测速' }}
+            </button>
+          </template>
+        </div>
       </div>
     </Transition>
   </div>
@@ -1499,6 +1672,7 @@ import {
   ShieldCheck,
   Shield,
   Download,
+  Copy,
   ChevronRight,
   ChevronDown,
   Check,
@@ -1534,11 +1708,58 @@ const selectedTierIndex = ref(3)
 const playgroundVariant = ref(0)
 const activeCardMaterial = ref<'obsidian' | 'titanium' | 'sand' | 'photo'>('photo')
 
+const APK_FULL_URL = 'https://velocitygps.dev/downloads/Velocity-Android.apk'
+const isInAppBrowser = ref(false)
+const showInAppBrowserTip = ref(false)
+const copiedApkUrl = ref(false)
+const modalQrMode = ref<'apk' | 'web'>('apk')
 const showDownloadModal = ref(false)
 const hasNativeInstallPrompt = ref(false)
 let deferredPrompt: any = null
 let simRafId: number | null = null
 let lastSliderTickBucket = -1
+let copyResetTimer: number | null = null
+
+function handleApkDownloadClick(e: Event) {
+  if (isInAppBrowser.value) {
+    e.preventDefault()
+    showInAppBrowserTip.value = true
+  }
+}
+
+async function copyApkLink() {
+  let ok = false
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(APK_FULL_URL)
+      ok = true
+    }
+  } catch {
+    ok = false
+  }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = APK_FULL_URL
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.focus()
+      ta.select()
+      ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+    } catch {
+      ok = false
+    }
+  }
+  if (ok) {
+    copiedApkUrl.value = true
+    if (copyResetTimer) window.clearTimeout(copyResetTimer)
+    copyResetTimer = window.setTimeout(() => {
+      copiedApkUrl.value = false
+    }, 2500)
+  }
+}
 
 const simInt = computed(() => Math.floor(simSpeedKmh.value))
 const simDec = computed(() => Math.floor((simSpeedKmh.value % 1) * 10))
@@ -1689,7 +1910,8 @@ function onBeforeInstallPrompt(e: Event) {
 onMounted(() => {
   if (typeof navigator !== 'undefined') {
     const ua = navigator.userAgent || ''
-    if (/Android/i.test(ua)) {
+    isInAppBrowser.value = /MicroMessenger|QQ\/|Weibo|aweme|BytedanceWebview|xhs|DingTalk/i.test(ua)
+    if (/Android|HarmonyOS|OpenHarmony|HMSCore/i.test(ua)) {
       devicePlatform.value = 'android'
     } else if (/iPhone|iPad|iPod/i.test(ua)) {
       devicePlatform.value = 'ios'
@@ -1726,6 +1948,7 @@ onUnmounted(() => {
   window.removeEventListener('resize', updatePointerCapable)
   window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt)
   window.removeEventListener('scroll', onScroll)
+  if (copyResetTimer) window.clearTimeout(copyResetTimer)
   cancelSim()
   revealObserver?.disconnect()
 })

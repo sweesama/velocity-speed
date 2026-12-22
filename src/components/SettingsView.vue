@@ -398,6 +398,85 @@
       </div>
     </div>
 
+    <!-- 模块 3.4: 官方签名 Android APK 直下卡片 (网页版内随时可一键下载) -->
+    <div class="mb-4 shrink-0">
+      <div class="rounded-2xl apple-card overflow-hidden">
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/[0.09] flex items-center justify-center shrink-0">
+              <Download class="w-4 h-4 text-white stroke-[1.8]" />
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium text-white truncate">
+                {{
+                  settings.language === 'en'
+                    ? 'Official Android APK'
+                    : 'Android 官方安装包 (.apk)'
+                }}
+              </div>
+              <div class="font-mono text-[10.5px] text-zinc-400 truncate mt-0.5">
+                {{
+                  settings.language === 'en'
+                    ? 'v1.0.0 · 3.6 MB · Zero Ads'
+                    : 'v1.0.0 · 3.6 MB · 零广告零后台'
+                }}
+              </div>
+            </div>
+          </div>
+
+          <a
+            href="/downloads/Velocity-Android.apk"
+            download="Velocity-Android.apk"
+            @click="handleApkDownloadClick"
+            class="px-3.5 py-1.5 rounded-full bg-white text-black text-[11.5px] font-semibold hover:bg-zinc-100 btn-spring shrink-0 whitespace-nowrap"
+          >
+            {{ settings.language === 'en' ? 'Get APK' : '下载 APK' }}
+          </a>
+        </div>
+
+        <div
+          v-if="showInAppApkTip"
+          class="px-4 pb-3.5 pt-2.5 border-t border-white/[0.06] bg-[#e2c799]/[0.06] space-y-2.5 text-left animate-fade-in"
+        >
+          <p class="text-[11.5px] text-[#e2c799] leading-relaxed">
+            {{
+              settings.language === 'en'
+                ? 'In-app browser detected (WeChat/QQ/TikTok/XHS). Tap "···" in the top right → "Open in Browser", or copy the direct APK link below.'
+                : '检测到微信 / App 内置浏览器会拦截 APK 下载，请点击右上角「···」→「在浏览器中打开」，或一键复制直链：'
+            }}
+          </p>
+          <div class="flex items-center space-x-2">
+            <button
+              type="button"
+              @click="copyApkLink"
+              class="flex-1 py-2 px-3 rounded-xl bg-white text-black text-[11.5px] font-semibold hover:bg-zinc-100 btn-spring cursor-pointer flex items-center justify-center space-x-1.5"
+            >
+              <Check v-if="copiedApkUrl" class="w-3.5 h-3.5" />
+              <Copy v-else class="w-3.5 h-3.5" />
+              <span>
+                {{
+                  copiedApkUrl
+                    ? settings.language === 'en'
+                      ? 'APK Link Copied'
+                      : '已复制 APK 下载直链'
+                    : settings.language === 'en'
+                      ? 'Copy APK Direct Link'
+                      : '复制 APK 下载直链'
+                }}
+              </span>
+            </button>
+            <button
+              type="button"
+              @click="showInAppApkTip = false"
+              class="py-2 px-3 rounded-xl bg-white/[0.06] text-zinc-300 text-[11.5px] cursor-pointer"
+            >
+              {{ settings.language === 'en' ? 'Dismiss' : '收起' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 模块 3.5: 安装到手机桌面 (PWA 离线全屏应用引导 + 自动热更新说明) -->
     <div class="mb-4 shrink-0">
       <div class="rounded-2xl apple-card overflow-hidden">
@@ -486,7 +565,16 @@
       </button>
       <span class="text-white/15">·</span>
       <a
-        href="/privacy.html"
+        href="/download"
+        target="_blank"
+        rel="noopener"
+        class="hover:text-zinc-300 transition whitespace-nowrap"
+      >
+        {{ settings.language === 'en' ? 'Download' : '下载 APK' }}
+      </a>
+      <span class="text-white/15">·</span>
+      <a
+        href="/privacy"
         target="_blank"
         rel="noopener"
         class="hover:text-zinc-300 transition whitespace-nowrap"
@@ -495,7 +583,7 @@
       </a>
       <span class="text-white/15">·</span>
       <a
-        href="/support.html"
+        href="/support"
         target="_blank"
         rel="noopener"
         class="hover:text-zinc-300 transition whitespace-nowrap"
@@ -504,7 +592,7 @@
       </a>
       <span class="text-white/15">·</span>
       <a
-        href="/beta.html"
+        href="/beta"
         target="_blank"
         rel="noopener"
         class="hover:text-zinc-300 transition whitespace-nowrap"
@@ -535,7 +623,9 @@ import {
   Award,
   Maximize2,
   Check,
-  Smartphone
+  Smartphone,
+  Download,
+  Copy
 } from 'lucide-vue-next'
 
 const props = defineProps<{
@@ -558,16 +648,73 @@ const isProExpanded = ref(false)
 const isGuideExpanded = ref(false)
 const isTelemetryExpanded = ref(false)
 const isInstallExpanded = ref(false)
+const isInAppBrowser = ref(false)
+const showInAppApkTip = ref(false)
+const copiedApkUrl = ref(false)
 const confirmingReset = ref(false)
 let resetTimer: number | null = null
+let copyApkTimer: number | null = null
 let deferredInstallPrompt: any = null
+const APK_FULL_URL = 'https://velocitygps.dev/downloads/Velocity-Android.apk'
 
 function handleBeforeInstallPrompt(e: Event) {
   e.preventDefault()
   deferredInstallPrompt = e
 }
 
+function handleApkDownloadClick(e: Event) {
+  if (isInAppBrowser.value) {
+    e.preventDefault()
+    showInAppApkTip.value = true
+  }
+}
+
+async function copyApkLink() {
+  playTactileTick(props.settings.hapticFeedback)
+  let ok = false
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(APK_FULL_URL)
+      ok = true
+    }
+  } catch {
+    ok = false
+  }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = APK_FULL_URL
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.focus()
+      ta.select()
+      ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+    } catch {
+      ok = false
+    }
+  }
+  if (ok) {
+    copiedApkUrl.value = true
+    emit(
+      'notify',
+      props.settings.language === 'en'
+        ? 'APK download link copied'
+        : '已复制 APK 下载直链，请到浏览器粘贴打开'
+    )
+    if (copyApkTimer) window.clearTimeout(copyApkTimer)
+    copyApkTimer = window.setTimeout(() => {
+      copiedApkUrl.value = false
+    }, 2500)
+  }
+}
+
 onMounted(() => {
+  if (typeof navigator !== 'undefined') {
+    const ua = navigator.userAgent || ''
+    isInAppBrowser.value = /MicroMessenger|QQ\/|Weibo|aweme|BytedanceWebview|xhs|DingTalk/i.test(ua)
+  }
   window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
 })
 
