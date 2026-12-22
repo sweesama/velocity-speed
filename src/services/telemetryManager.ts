@@ -1,4 +1,6 @@
-import { TelemetryData, SessionStats, SessionHistoryItem } from '../types'
+import { Capacitor } from '@capacitor/core'
+import { Geolocation } from '@capacitor/geolocation'
+import { TelemetryData, SessionStats, SessionHistoryItem, FixSource } from '../types'
 import { playMilestoneChime } from './audioCallouts'
 
 export interface TelemetryListener {
@@ -23,7 +25,13 @@ function calculateHaversine(lat1: number, lon1: number, lat2: number, lon2: numb
 
 export class TelemetryManager {
   private geoWatchId: number | null = null
+  private nativeWatchId: string | null = null
   private heartbeatTimer: number | null = null
+  private demoTimer: number | null = null
+  private demoStartTime: number = 0
+  private savedRealTelemetry: TelemetryData | null = null
+  private savedRealStats: SessionStats | null = null
+  private recentPositions: Array<{ lat: number; lon: number; time: number; acc: number }> = []
   private listeners: Set<TelemetryListener> = new Set()
   private wakeLockSentinel: any = null
   private keepScreenAwakeEnabled: boolean = true
@@ -71,7 +79,9 @@ export class TelemetryManager {
     imuAvailable: false,
     timestamp: Date.now(),
     gpsStatus: 'LOCATING',
-    isAccuracyLow: false
+    isAccuracyLow: false,
+    fixSource: 'NONE',
+    isDemoMode: false
   }
 
   private sessionStats: SessionStats = {
@@ -139,6 +149,7 @@ export class TelemetryManager {
   }
 
   private persistActiveSession() {
+    if (this.currentTelemetry.isDemoMode) return
     if (typeof localStorage === 'undefined') return
     try {
       localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(this.sessionStats))
@@ -161,6 +172,7 @@ export class TelemetryManager {
     if (this.heartbeatTimer) window.clearInterval(this.heartbeatTimer)
 
     this.heartbeatTimer = window.setInterval(() => {
+      if (this.currentTelemetry.isDemoMode) return
       const now = Date.now()
       let changed = false
 
@@ -216,6 +228,29 @@ export class TelemetryManager {
   }
 
   private async checkInitialPermission() {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const status = await Geolocation.checkPermissions()
+        if (status.location === 'granted') {
+          this.startHardwareSensors()
+          return
+        }
+        if (status.location === 'denied') {
+          this.currentTelemetry.gpsStatus = 'DENIED'
+          this.currentTelemetry.gpsErrorMessage = '系统定位权限未开启或已被拒绝'
+          this.notify()
+          return
+        }
+        this.currentTelemetry.gpsStatus = 'PROMPT'
+        this.notify()
+        return
+      } catch {
+        // 原生权限查询异常时直接尝试启动
+      }
+      this.startHardwareSensors()
+      return
+    }
+
     if (typeof navigator !== 'undefined' && 'permissions' in navigator && navigator.permissions.query) {
       try {
         const permissionStatus = await navigator.permissions.query({ name: 'geolocation' as PermissionName })
@@ -336,31 +371,103 @@ export class TelemetryManager {
     }
   }
 
+  private async clearActiveWatches() {
+    if (this.nativeWatchId !== null) {
+      const id = this.nativeWatchId
+      this.nativeWatchId = null
+      try {
+        await Geolocation.clearWatch({ id })
+      } catch {
+        // ignore
+      }
+    }
+    if (this.geoWatchId !== null && typeof navigator !== 'undefined' && 'geolocation' in navigator) {
+      navigator.geolocation.clearWatch(this.geoWatchId)
+      this.geoWatchId = null
+    }
+  }
+
   public startHardwareSensors() {
     if (this.keepScreenAwakeEnabled) {
       this.requestWakeLock()
     }
     this.requestMotionPermission()
+    void this.initLocationWatch()
+  }
+
+  private async initLocationWatch() {
+    await this.clearActiveWatches()
+
+    if (!this.currentTelemetry.isDemoMode) {
+      this.currentTelemetry.gpsStatus = 'LOCATING'
+      this.currentTelemetry.gpsErrorMessage = undefined
+      this.notify()
+    }
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        let perm = await Geolocation.checkPermissions()
+        if (perm.location !== 'granted') {
+          perm = await Geolocation.requestPermissions({ permissions: ['location'] })
+        }
+        if (perm.location !== 'granted') {
+          if (!this.currentTelemetry.isDemoMode) {
+            this.currentTelemetry.gpsStatus = 'DENIED'
+            this.currentTelemetry.gpsErrorMessage = '系统定位权限未开启或已被拒绝'
+            this.notify()
+          }
+          return
+        }
+
+        const watchId = await Geolocation.watchPosition(
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0,
+            minimumUpdateInterval: 500
+          },
+          (pos, err) => {
+            if (this.currentTelemetry.isDemoMode) return
+            if (err) {
+              const msg = String((err as { message?: string })?.message || '').toLowerCase()
+              if (msg.includes('denied') || msg.includes('permission')) {
+                this.currentTelemetry.gpsStatus = 'DENIED'
+                this.currentTelemetry.gpsErrorMessage = '系统定位权限未开启或已被拒绝'
+              } else {
+                this.currentTelemetry.gpsStatus = 'LOCATING'
+                this.currentTelemetry.gpsErrorMessage = '正在搜索卫星信号...'
+              }
+              this.notify()
+              return
+            }
+            if (pos) {
+              this.handlePositionUpdate(pos as unknown as GeolocationPosition)
+            }
+          }
+        )
+        this.nativeWatchId = watchId
+        return
+      } catch {
+        // 若原生插件异常，平滑降级至浏览器定位接口
+      }
+    }
 
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-      this.currentTelemetry.gpsStatus = 'UNAVAILABLE'
-      this.currentTelemetry.gpsErrorMessage = '当前设备或浏览器不支持硬件卫星定位'
-      this.notify()
+      if (!this.currentTelemetry.isDemoMode) {
+        this.currentTelemetry.gpsStatus = 'UNAVAILABLE'
+        this.currentTelemetry.gpsErrorMessage = '当前设备或浏览器不支持硬件卫星定位'
+        this.notify()
+      }
       return
     }
 
-    if (this.geoWatchId !== null) {
-      navigator.geolocation.clearWatch(this.geoWatchId)
-      this.geoWatchId = null
-    }
-
-    this.currentTelemetry.gpsStatus = 'LOCATING'
-    this.currentTelemetry.gpsErrorMessage = undefined
-    this.notify()
-
     this.geoWatchId = navigator.geolocation.watchPosition(
-      (pos) => this.handlePositionUpdate(pos),
+      (pos) => {
+        if (this.currentTelemetry.isDemoMode) return
+        this.handlePositionUpdate(pos)
+      },
       (err) => {
+        if (this.currentTelemetry.isDemoMode) return
         if (err.code === 1) {
           this.currentTelemetry.gpsStatus = 'DENIED'
           this.currentTelemetry.gpsErrorMessage = '系统定位权限未开启或已被拒绝'
@@ -383,16 +490,184 @@ export class TelemetryManager {
     )
   }
 
+  public reacquireGps() {
+    if (this.currentTelemetry.isDemoMode) {
+      this.stopDemoMode()
+    }
+    this.lastFixLat = null
+    this.lastFixLon = null
+    this.lastFixTime = 0
+    this.recentPositions = []
+    this.currentTelemetry.gpsStatus = 'LOCATING'
+    this.currentTelemetry.fixSource = 'NONE'
+    this.currentTelemetry.speedAccuracyMps = null
+    this.currentTelemetry.gpsErrorMessage = '正在重新请求硬件卫星定位...'
+    this.notify()
+    this.startHardwareSensors()
+  }
+
+  public startDemoMode() {
+    if (this.currentTelemetry.isDemoMode) return
+    this.savedRealTelemetry = { ...this.currentTelemetry }
+    this.savedRealStats = {
+      ...this.sessionStats,
+      milestones: [...this.sessionStats.milestones],
+      trackPoints: [...this.sessionStats.trackPoints],
+      speedTimeline: [...this.sessionStats.speedTimeline]
+    }
+    this.demoStartTime = Date.now()
+    if (this.demoTimer !== null) {
+      window.clearInterval(this.demoTimer)
+    }
+
+    const demoStartStats: SessionStats = {
+      isRecording: true,
+      hasStartedMoving: true,
+      startTime: this.demoStartTime,
+      durationSec: 0,
+      distanceM: 0,
+      maxSpeedMps: 0,
+      avgSpeedMps: 0,
+      maxAltitudeM: 12,
+      minAltitudeM: 12,
+      altitudeGainM: 0,
+      peakG: 0,
+      zeroToHundredSec: null,
+      zeroToTwoHundredSec: null,
+      milestones: [],
+      trackPoints: [],
+      speedTimeline: []
+    }
+    this.sessionStats = demoStartStats
+
+    const tick = () => {
+      const elapsedSec = (Date.now() - this.demoStartTime) / 1000
+      const cycleSec = elapsedSec % 24
+      let targetKmh = 0
+      let altM = 12
+      let vsi = 0
+      let gForce = 0.03
+
+      if (cycleSec < 6) {
+        // 城市加速 0 -> 88 km/h
+        const p = cycleSec / 6
+        targetKmh = 88 * (p * p * (3 - 2 * p))
+        altM = 12 + p * 18
+        vsi = 1.2
+        gForce = 0.28 + Math.sin(p * Math.PI) * 0.14
+      } else if (cycleSec < 13) {
+        // 高铁巡航 88 -> 348 km/h
+        const p = (cycleSec - 6) / 7
+        targetKmh = 88 + (348 - 88) * (p * p * (3 - 2 * p))
+        altM = 30 + p * 120
+        vsi = 3.5
+        gForce = 0.16 + Math.sin(p * Math.PI) * 0.08
+      } else if (cycleSec < 20) {
+        // 客机爬升巡航 348 -> 885 km/h & 10600m
+        const p = (cycleSec - 13) / 7
+        targetKmh = 348 + (885 - 348) * (p * p * (3 - 2 * p))
+        altM = 150 + (10600 - 150) * p
+        vsi = 11.4
+        gForce = 0.22 * (1 - p * 0.7)
+      } else {
+        // 巡航稳态 885 km/h
+        targetKmh = 885 + Math.sin((cycleSec - 20) * 1.6) * 2.5
+        altM = 10600 + Math.sin((cycleSec - 20) * 1.2) * 8
+        vsi = 0.2
+        gForce = 0.04
+      }
+
+      const speedMps = targetKmh / 3.6
+      const roundedAlt = Math.round(altM)
+      this.currentTelemetry = {
+        speedMps,
+        altitudeM: roundedAlt,
+        altitudeAccuracyM: 6,
+        verticalSpeedMps: Math.round(vsi * 10) / 10,
+        headingDeg: 42,
+        accuracyM: 4,
+        speedAccuracyMps: 0.08,
+        latitude: 31.2304,
+        longitude: 121.4737,
+        forwardG: Math.round(gForce * 100) / 100,
+        imuAvailable: true,
+        timestamp: Date.now(),
+        gpsStatus: 'READY',
+        gpsErrorMessage: undefined,
+        isAccuracyLow: false,
+        fixSource: 'DEMO',
+        isDemoMode: true
+      }
+
+      this.sessionStats.durationSec = Math.floor(elapsedSec)
+      this.sessionStats.distanceM += speedMps * 0.1
+      if (speedMps > this.sessionStats.maxSpeedMps) {
+        this.sessionStats.maxSpeedMps = speedMps
+      }
+      this.sessionStats.avgSpeedMps =
+        elapsedSec > 0.5 ? this.sessionStats.distanceM / elapsedSec : speedMps
+      if (this.sessionStats.maxAltitudeM === null || roundedAlt > this.sessionStats.maxAltitudeM) {
+        this.sessionStats.maxAltitudeM = roundedAlt
+      }
+      if (gForce > this.sessionStats.peakG) {
+        this.sessionStats.peakG = Math.round(gForce * 100) / 100
+      }
+
+      this.notify()
+    }
+
+    tick()
+    this.demoTimer = window.setInterval(tick, 100)
+  }
+
+  public stopDemoMode() {
+    if (this.demoTimer !== null) {
+      window.clearInterval(this.demoTimer)
+      this.demoTimer = null
+    }
+    if (this.savedRealTelemetry) {
+      this.currentTelemetry = {
+        ...this.savedRealTelemetry,
+        isDemoMode: false
+      }
+      this.savedRealTelemetry = null
+    } else {
+      this.currentTelemetry = {
+        ...this.currentTelemetry,
+        isDemoMode: false,
+        fixSource: 'NONE',
+        gpsStatus: 'LOCATING',
+        speedMps: 0
+      }
+    }
+    if (this.savedRealStats) {
+      this.sessionStats = {
+        ...this.savedRealStats,
+        milestones: [...this.savedRealStats.milestones],
+        trackPoints: [...this.savedRealStats.trackPoints],
+        speedTimeline: [...this.savedRealStats.speedTimeline]
+      }
+      this.savedRealStats = null
+    }
+    this.notify()
+  }
+
   private handlePositionUpdate(pos: GeolocationPosition) {
+    if (this.currentTelemetry.isDemoMode) return
     const coords = pos.coords
     const now = pos.timestamp || Date.now()
     const accuracy = typeof coords.accuracy === 'number' && Number.isFinite(coords.accuracy) ? coords.accuracy : 10
-    const isAccuracyLow = accuracy > 35
-
-    let rawSpeed: number | null =
+    const hasHardwareDoppler =
       typeof coords.speed === 'number' && Number.isFinite(coords.speed) && coords.speed >= 0
-        ? coords.speed
-        : null
+    const hasAltitude = typeof coords.altitude === 'number' && Number.isFinite(coords.altitude)
+    const isSatelliteFix =
+      accuracy <= 25 ||
+      (hasHardwareDoppler && accuracy <= 35) ||
+      (hasAltitude && accuracy <= 30)
+    const fixSource: FixSource = isSatelliteFix ? 'SATELLITE' : 'NETWORK'
+    const isAccuracyLow = !isSatelliteFix
+
+    let rawSpeed: number | null = hasHardwareDoppler ? (coords.speed as number) : null
 
     let stepDistance = 0
     const dtFix = this.lastFixTime > 0 ? (now - this.lastFixTime) / 1000 : 0
@@ -406,11 +681,34 @@ export class TelemetryManager {
       )
     }
 
+    // 维护近 6 秒卫星点窗口，供室外步行/慢跑无多普勒速度时的多点位移解算
+    this.recentPositions.push({ lat: coords.latitude, lon: coords.longitude, time: now, acc: accuracy })
+    this.recentPositions = this.recentPositions.filter((p) => now - p.time <= 6000)
+    if (this.recentPositions.length > 8) {
+      this.recentPositions = this.recentPositions.slice(-8)
+    }
+
     if (rawSpeed === null) {
-      if (dtFix >= 0.4 && dtFix < 10) {
-        const noiseFloorMeters = Math.max(3.0, accuracy * 0.6)
+      if (!isSatelliteFix) {
+        // 室内 Wi-Fi / 基站粗定位无多普勒速度，绝不用室内漂移伪造假速度
+        rawSpeed = 0
+      } else if (dtFix >= 0.4 && dtFix < 10) {
+        const noiseFloorMeters = Math.max(3.0, accuracy * 0.55)
         if (stepDistance > noiseFloorMeters) {
           rawSpeed = stepDistance / dtFix
+        } else if (accuracy <= 20 && this.smoothedLinearG >= 0.025) {
+          let windowSpeed = 0
+          for (const p of this.recentPositions) {
+            const windowDt = (now - p.time) / 1000
+            if (windowDt >= 1.5 && windowDt <= 4.5) {
+              const windowDist = calculateHaversine(p.lat, p.lon, coords.latitude, coords.longitude)
+              if (windowDist > Math.max(3.2, accuracy * 0.45)) {
+                windowSpeed = Math.min(windowDist / windowDt, 12)
+              }
+              break
+            }
+          }
+          rawSpeed = windowSpeed
         } else {
           rawSpeed = 0
         }
@@ -476,7 +774,6 @@ export class TelemetryManager {
       }
     }
 
-    const hasAltitude = typeof coords.altitude === 'number' && Number.isFinite(coords.altitude)
     const currentAlt = hasAltitude ? (coords.altitude as number) : null
     const altAccuracy =
       typeof coords.altitudeAccuracy === 'number' && Number.isFinite(coords.altitudeAccuracy)
@@ -523,9 +820,11 @@ export class TelemetryManager {
     this.lastSpeedTime = now
 
     const fusedG = Math.min(1.95, Math.max(this.smoothedLinearG, derivedG))
-    const speedAccMps = coords.speed !== null
-      ? Math.max(0.05, Math.min(0.5, accuracy * 0.02))
-      : Math.max(0.2, accuracy * 0.08)
+    const speedAccMps = !isSatelliteFix
+      ? null
+      : hasHardwareDoppler
+        ? Math.max(0.05, Math.min(0.5, accuracy * 0.02))
+        : Math.max(0.2, Math.min(1.5, accuracy * 0.06))
 
     this.currentTelemetry = {
       speedMps: finalSpeed,
@@ -534,7 +833,7 @@ export class TelemetryManager {
       verticalSpeedMps: verticalSpeed,
       headingDeg: heading,
       accuracyM: accuracy,
-      speedAccuracyMps: Math.round(speedAccMps * 100) / 100,
+      speedAccuracyMps: speedAccMps !== null ? Math.round(speedAccMps * 100) / 100 : null,
       latitude: coords.latitude,
       longitude: coords.longitude,
       forwardG: Math.round(fusedG * 100) / 100,
@@ -542,7 +841,9 @@ export class TelemetryManager {
       timestamp: now,
       gpsStatus: 'READY',
       gpsErrorMessage: undefined,
-      isAccuracyLow
+      isAccuracyLow,
+      fixSource,
+      isDemoMode: false
     }
 
     if (this.sessionStats.isRecording && now - this.lastTrackSaveTime >= 1000 && !isAccuracyLow) {
@@ -809,9 +1110,10 @@ export class TelemetryManager {
   }
 
   public stopHardwareSensors() {
-    if (this.geoWatchId !== null && typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      navigator.geolocation.clearWatch(this.geoWatchId)
-      this.geoWatchId = null
+    void this.clearActiveWatches()
+    if (this.demoTimer !== null) {
+      window.clearInterval(this.demoTimer)
+      this.demoTimer = null
     }
     if (this.motionListening && typeof window !== 'undefined') {
       window.removeEventListener('devicemotion', this.handleMotion)

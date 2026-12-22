@@ -86,7 +86,7 @@
       <div class="px-3.5 py-2 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md flex items-center justify-between gap-2 text-[11px] text-zinc-400">
         <div class="flex items-center space-x-2 min-w-0">
           <span class="w-1.5 h-1.5 rounded-full bg-white/50 animate-pulse shrink-0"></span>
-          <span class="leading-relaxed whitespace-nowrap truncate">{{ t.bannerCabinTip }}</span>
+          <span class="leading-relaxed whitespace-nowrap truncate">{{ cabinTipText }}</span>
         </div>
         <X class="w-3.5 h-3.5 text-zinc-500 shrink-0" />
       </div>
@@ -365,6 +365,7 @@ import {
   compassDirectionFromHeading
 } from '../services/unitConverters'
 import { useI18n } from '../services/i18n'
+import { telemetryService } from '../services/telemetryManager'
 import { playTactileTick } from '../services/audioCallouts'
 import {
   ChevronDown,
@@ -407,7 +408,11 @@ function scheduleGpsCollapse() {
 }
 
 const showFullGpsText = computed(() => {
-  if (props.telemetry.gpsStatus === 'PROMPT' || props.telemetry.gpsStatus === 'DENIED') {
+  if (
+    props.telemetry.isDemoMode ||
+    props.telemetry.gpsStatus === 'PROMPT' ||
+    props.telemetry.gpsStatus === 'DENIED'
+  ) {
     return true
   }
   return gpsLabelExpanded.value
@@ -415,6 +420,10 @@ const showFullGpsText = computed(() => {
 
 function onGpsPillClick() {
   playTactileTick(props.settings.hapticFeedback)
+  if (props.telemetry.isDemoMode) {
+    telemetryService.stopDemoMode()
+    return
+  }
   if (!showFullGpsText.value) {
     scheduleGpsCollapse()
     return
@@ -608,9 +617,25 @@ const headingLabel = computed(() => {
   return `${Math.round(props.telemetry.headingDeg)}° ${compassDirectionFromHeading(props.telemetry.headingDeg, props.settings.language)}`
 })
 
+const cabinTipText = computed(() => {
+  if (props.telemetry.fixSource === 'NETWORK') {
+    const acc = props.telemetry.accuracyM !== null ? Math.round(props.telemetry.accuracyM) : 50
+    return props.settings.language === 'en'
+      ? `Indoor network fix (±${acc}m) — step outdoors or by a window for GPS speed`
+      : `当前为室内网络定位（±${acc}m），移至窗边或室外即可测速`
+  }
+  return t.value.bannerCabinTip
+})
+
 const gpsStatusText = computed(() => {
+  if (props.telemetry?.isDemoMode) {
+    return props.settings.language === 'en' ? 'DEMO · Tap to Exit' : 'DEMO 模拟 · 点此退出'
+  }
   switch (props.telemetry?.gpsStatus) {
     case 'READY': {
+      if (props.telemetry.fixSource === 'NETWORK') {
+        return props.settings.language === 'en' ? 'Indoor Fix' : '室内网络定位'
+      }
       if (props.telemetry.isAccuracyLow) {
         return t.value.gpsWeak
       }
@@ -627,12 +652,15 @@ const gpsStatusText = computed(() => {
   }
 })
 
-// 克制单色定位状态圆点: 信号锁定为纯白微光，搜寻中为柔和银灰呼吸，无刺眼红黄
+// 克制单色定位状态圆点: 信号锁定为纯白微光，搜寻中为柔和银灰呼吸，模拟模式为暖金微光
 const gpsDotColor = computed(() => {
+  if (props.telemetry?.isDemoMode) {
+    return 'bg-[#e2c799] shadow-[0_0_8px_rgba(226,199,153,0.9)]'
+  }
   switch (props.telemetry?.gpsStatus) {
     case 'READY':
       return props.telemetry?.isAccuracyLow
-        ? 'bg-white/55'
+        ? 'bg-[#e2c799]/80'
         : 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]'
     case 'LOCATING':
     case 'PROMPT':

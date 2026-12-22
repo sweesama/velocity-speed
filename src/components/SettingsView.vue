@@ -268,6 +268,24 @@
 
         <template v-if="isTelemetryExpanded">
           <div class="flex items-center justify-between px-4 py-2.5 bg-black/25 animate-fade-in">
+            <span class="text-[12px] text-zinc-400">{{ settings.language === 'en' ? 'Signal Source' : '定位来源' }}</span>
+            <span class="text-[12px] font-mono tabular-nums" :class="telemetry.fixSource === 'SATELLITE' ? 'text-white' : 'text-[#e2c799]'">
+              {{ fixSourceText }}
+            </span>
+          </div>
+
+          <div
+            v-if="telemetry.fixSource === 'NETWORK' || telemetry.gpsStatus === 'LOCATING'"
+            class="px-4 py-3 bg-[#e2c799]/[0.06] animate-fade-in text-[11.5px] text-[#e2c799] leading-relaxed"
+          >
+            {{
+              settings.language === 'en'
+                ? `Indoor Wi-Fi/cell fix (${telemetry.accuracyM !== null ? '±' + Math.round(telemetry.accuracyM) + 'm' : 'weak'}) has no satellite Doppler speed. Move outdoors or near a window for 10–20s to lock GPS.`
+                : `当前为室内网络粗定位（精度 ${telemetry.accuracyM !== null ? '±' + Math.round(telemetry.accuracyM) + 'm' : '偏弱'}），卫星信号被墙体遮挡，移动不会产生速度。请移至室外空旷处或贴近窗户等待 10–20 秒锁星。`
+            }}
+          </div>
+
+          <div class="flex items-center justify-between px-4 py-2.5 bg-black/25 animate-fade-in">
             <span class="text-[12px] text-zinc-400">{{ t.rowDopplerAcc }}</span>
             <span class="text-[12px] text-white font-mono tabular-nums">{{ speedAccuracyText }}</span>
           </div>
@@ -299,6 +317,36 @@
             <span class="text-[12px] text-zinc-400">{{ t.rowHeading }}</span>
             <span class="text-[12px] text-white font-mono tabular-nums">{{ headingDiagnosticText }}</span>
           </div>
+
+          <div class="px-4 py-3 bg-black/30 flex items-center gap-2.5 animate-fade-in">
+            <button
+              type="button"
+              @click="onReacquireGps"
+              class="flex-1 py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] text-white text-[11.5px] font-medium btn-spring cursor-pointer flex items-center justify-center space-x-1.5 whitespace-nowrap"
+            >
+              <RefreshCw class="w-3.5 h-3.5 stroke-[1.9]" />
+              <span>{{ settings.language === 'en' ? 'Re-lock GPS' : '重新搜星' }}</span>
+            </button>
+            <button
+              type="button"
+              @click="onToggleDemoMode"
+              class="flex-1 py-2 px-3 rounded-xl text-[11.5px] font-semibold btn-spring cursor-pointer flex items-center justify-center space-x-1.5 whitespace-nowrap"
+              :class="telemetry.isDemoMode ? 'bg-[#e2c799] text-black' : 'bg-white text-black hover:bg-zinc-100'"
+            >
+              <Play class="w-3.5 h-3.5 stroke-[2]" />
+              <span>
+                {{
+                  telemetry.isDemoMode
+                    ? settings.language === 'en'
+                      ? 'Exit Demo'
+                      : '退出模拟'
+                    : settings.language === 'en'
+                      ? 'Indoor Demo'
+                      : '室内模拟体验'
+                }}
+              </span>
+            </button>
+          </div>
         </template>
 
         <div class="flex items-center justify-between px-4 py-3">
@@ -319,6 +367,37 @@
               {{ t.btnActivateImu }}
             </button>
           </div>
+        </div>
+
+        <div class="flex items-center justify-between px-4 py-3 gap-3">
+          <div class="min-w-0">
+            <div class="text-[13px] font-medium text-white whitespace-nowrap">
+              {{ settings.language === 'en' ? 'Indoor Speed Demo' : '室内模拟测速演示' }}
+            </div>
+            <div class="text-[11px] text-zinc-500 mt-0.5 truncate">
+              {{
+                settings.language === 'en'
+                  ? 'Preview live dial & HUD indoors (never saved)'
+                  : '无卫星信号时预览车速/高铁/客机曲线（不污染真实记录）'
+              }}
+            </div>
+          </div>
+          <button
+            type="button"
+            @click="onToggleDemoMode"
+            class="px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold btn-spring cursor-pointer shrink-0 whitespace-nowrap"
+            :class="telemetry.isDemoMode ? 'bg-[#e2c799] text-black' : 'bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.12] text-white'"
+          >
+            {{
+              telemetry.isDemoMode
+                ? settings.language === 'en'
+                  ? 'Exit'
+                  : '退出演示'
+                : settings.language === 'en'
+                  ? 'Try Demo'
+                  : '开启演示'
+            }}
+          </button>
         </div>
       </div>
 
@@ -625,7 +704,9 @@ import {
   Check,
   Smartphone,
   Download,
-  Copy
+  Copy,
+  RefreshCw,
+  Play
 } from 'lucide-vue-next'
 
 const props = defineProps<{
@@ -858,9 +939,60 @@ async function activateImu() {
   }
 }
 
+function onReacquireGps() {
+  playTactileTick(props.settings.hapticFeedback)
+  telemetryService.reacquireGps()
+  emit(
+    'notify',
+    props.settings.language === 'en'
+      ? 'Re-locking hardware GNSS signal...'
+      : '正在重新请求硬件卫星定位...'
+  )
+}
+
+function onToggleDemoMode() {
+  playTactileTick(props.settings.hapticFeedback)
+  if (props.telemetry.isDemoMode) {
+    telemetryService.stopDemoMode()
+    emit(
+      'notify',
+      props.settings.language === 'en' ? 'Exited indoor demo mode' : '已退出室内模拟演示'
+    )
+  } else {
+    telemetryService.startDemoMode()
+    emit(
+      'notify',
+      props.settings.language === 'en'
+        ? 'Demo mode active — switch to Speed tab'
+        : '已开启室内模拟，切回「测速」页即可预览动态表盘与 HUD'
+    )
+  }
+}
+
+const fixSourceText = computed(() => {
+  const en = props.settings.language === 'en'
+  if (props.telemetry.isDemoMode || props.telemetry.fixSource === 'DEMO') {
+    return en ? 'Indoor Simulation' : '室内模拟演示'
+  }
+  switch (props.telemetry.fixSource) {
+    case 'SATELLITE':
+      return en ? 'GNSS Satellite Lock' : 'GNSS 卫星锁星'
+    case 'NETWORK':
+      return en ? 'Indoor Wi-Fi / Cell (No Speed)' : '室内 Wi-Fi / 基站（无测速）'
+    default:
+      return en ? 'Searching' : '搜索中'
+  }
+})
+
 const gpsStatusText = computed(() => {
+  if (props.telemetry.isDemoMode) {
+    return props.settings.language === 'en' ? 'Demo Mode' : '室内模拟中'
+  }
   switch (props.telemetry.gpsStatus) {
     case 'READY':
+      if (props.telemetry.fixSource === 'NETWORK') {
+        return props.settings.language === 'en' ? 'Indoor Wi-Fi Fix' : '室内网络定位'
+      }
       return props.telemetry.isAccuracyLow ? t.value.statusWeak : t.value.statusLocked
     case 'LOCATING':
       return t.value.statusSearching
@@ -874,10 +1006,13 @@ const gpsStatusText = computed(() => {
 })
 
 const gpsDotBg = computed(() => {
+  if (props.telemetry.isDemoMode) {
+    return 'bg-[#e2c799] shadow-[0_0_6px_rgba(226,199,153,0.9)]'
+  }
   switch (props.telemetry.gpsStatus) {
     case 'READY':
       return props.telemetry.isAccuracyLow
-        ? 'bg-white/50'
+        ? 'bg-[#e2c799]/80'
         : 'bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]'
     case 'LOCATING':
     case 'PROMPT':
@@ -888,6 +1023,9 @@ const gpsDotBg = computed(() => {
 })
 
 const speedAccuracyText = computed(() => {
+  if (props.telemetry.fixSource === 'NETWORK') {
+    return props.settings.language === 'en' ? 'Awaiting Satellite' : '待锁星（无多普勒）'
+  }
   if (props.telemetry.gpsStatus !== 'READY' || props.telemetry.speedAccuracyMps === null) {
     return '--'
   }

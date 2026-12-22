@@ -18,9 +18,9 @@ on:
         default: false
         type: boolean
       release_tag:
-        description: 'GitHub Release tag for Android APK (e.g. v1.0.0)'
+        description: 'GitHub Release tag for Android APK (e.g. v1.0.1)'
         required: false
-        default: 'v1.0.0'
+        default: 'v1.0.1'
         type: string
 
 jobs:
@@ -73,8 +73,11 @@ jobs:
 
       - name: Configure Android version & Velocity app icons
         run: |
+          RAW_TAG="${{ github.event.inputs.release_tag || 'v1.0.1' }}"
+          VER_NAME="${RAW_TAG#v}"
           if [ -f android/app/build.gradle ]; then
-            sed -i 's/versionName "1.0"/versionName "1.0.0"/' android/app/build.gradle
+            sed -i 's/versionCode 1/versionCode 2/' android/app/build.gradle
+            sed -i "s/versionName \"1.0\"/versionName \"${VER_NAME}\"/" android/app/build.gradle
           fi
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi; do
@@ -103,6 +106,9 @@ jobs:
               if (!xml.includes(perm)) {
                 xml = xml.replace('<application', '    <uses-permission android:name=\"' + perm + '\" />\n    <application');
               }
+            }
+            if (!xml.includes('android.hardware.location.gps')) {
+              xml = xml.replace('<application', '    <uses-feature android:name=\"android.hardware.location.gps\" android:required=\"false\" />\n    <application');
             }
             fs.writeFileSync(p, xml, 'utf8');
           "

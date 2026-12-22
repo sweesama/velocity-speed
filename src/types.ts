@@ -1,5 +1,7 @@
 export type GpsStatus = 'PROMPT' | 'LOCATING' | 'READY' | 'DENIED' | 'UNAVAILABLE'
 
+export type FixSource = 'SATELLITE' | 'NETWORK' | 'DEMO' | 'NONE'
+
 export type SpeedUnit = 'km/h' | 'knots' | 'mph' | 'm/s'
 
 export type AltitudeUnit = 'm' | 'ft'
@@ -42,7 +44,9 @@ export interface TelemetryData {
   timestamp: number
   gpsStatus: GpsStatus
   gpsErrorMessage?: string
-  isAccuracyLow?: boolean           // 水平精度是否偏低 (>35m)
+  isAccuracyLow?: boolean           // 水平精度是否偏低 (室内网络定位 / 弱信号)
+  fixSource?: FixSource             // 定位来源: 卫星 / 室内网络 / 模拟演示 / 无
+  isDemoMode?: boolean              // 是否处于室内模拟演示模式
 }
 
 export interface SessionStats {
